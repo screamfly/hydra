@@ -1,0 +1,9 @@
+# Dados pessoais de quem usa o Hydra: nunca vão para o GitHub
+config.json
+historico.json
+monos.json
+monos_cache.json
+hydra.log
+backup/
+publicar/
+__pycache__/
