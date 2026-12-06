@@ -1,0 +1,61 @@
+{
+  "_como_usar": "Rotas: top, jungle, middle, bottom, utility. Escreva nomes de campeões, itens e runas como aparecem no seu cliente em português (maiúsculas e acentos não importam): assim as imagens aparecem. Runas: a primeira da lista é a principal (fica maior). Tudo que diz EXEMPLO é para você trocar.",
+  "meu_pool": {
+    "middle": [
+      "Ahri"
+    ],
+    "top": [
+      "Ahri"
+    ]
+  },
+  "bans": {
+    "_explicacao": "Quem você quer banir em cada rota, do mais importante para o menos. Se o primeiro já foi banido ou um aliado quer pegar, o programa sugere o próximo.",
+    "middle": [
+      "EXEMPLO Campeão A",
+      "EXEMPLO Campeão B",
+      "EXEMPLO Campeão C"
+    ],
+    "top": [
+      "EXEMPLO Campeão D",
+      "EXEMPLO Campeão E"
+    ]
+  },
+  "builds": {
+    "Ahri": {
+      "itens": [
+        "EXEMPLO item 1",
+        "EXEMPLO botas",
+        "EXEMPLO item 2",
+        "EXEMPLO item 3"
+      ],
+      "runas": [
+        "Eletrocutar",
+        "EXEMPLO runa 2",
+        "EXEMPLO runa 3",
+        "EXEMPLO runa 4",
+        "EXEMPLO runa 5",
+        "EXEMPLO runa 6"
+      ],
+      "dica": "Build padrão, usada quando não há matchup específico."
+    }
+  },
+  "matchups": {
+    "middle": {
+      "Yasuo": {
+        "pick": "Ahri",
+        "build": [
+          "EXEMPLO item defensivo cedo",
+          "EXEMPLO botas",
+          "EXEMPLO item 2"
+        ],
+        "runas": [
+          "Eletrocutar",
+          "EXEMPLO runa 2",
+          "EXEMPLO runa 3"
+        ],
+        "dica": "EXEMPLO: segure o Encanto para depois da parede de vento."
+      }
+    },
+    "top": {}
+  }
+}
