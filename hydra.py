@@ -39,7 +39,7 @@ except ImportError:
     input("Enter para sair...")
     sys.exit(1)
 
-VERSAO = "1.1.3"
+VERSAO = "1.1.5"
 # Repositório no GitHub de onde vêm as atualizações, no formato "usuario/repositorio".
 # Também dá para definir em config.json, na chave "repositorio".
 REPOSITORIO = "screamfly/hydra"
@@ -644,6 +644,15 @@ def importar_runas(cliente, titulo, nomes, pagina_pronta=None):
     pagina["name"] = titulo[:25]
     ok, resp = cliente.enviar("POST", "/lol-perks/v1/pages", pagina)
     registrar(f"Runas '{titulo}' {pagina} -> {'ok' if ok else resp}")
+    if not ok and "Max pages" in str(resp):
+        # sem espaço para página nova: usa a página que está selecionada agora
+        # (ela passa a se chamar "Hydra - Runas" e é reaproveitada nas próximas vezes)
+        atual = cliente.get("/lol-perks/v1/currentpage") or {}
+        if atual.get("id") and atual.get("isEditable", True) and atual.get("isDeletable", True):
+            ok, resp = cliente.enviar("PUT", f"/lol-perks/v1/pages/{atual['id']}", dict(pagina, id=atual["id"]))
+            registrar(f"Runas na página atual ({atual.get('name')}) -> {'ok' if ok else resp}")
+            if ok:
+                return True, "Runas importadas na sua página atual (limite de páginas)"
     if not ok:
         return False, "Sem espaço para página nova de runas: apague uma no cliente"
     if faltando:
@@ -1126,7 +1135,9 @@ def elo(cliente, puuid):
     t = nomes.get(tier, tier.title())
     if div and div not in ("NA", "") and tier not in ("MASTER", "GRANDMASTER", "CHALLENGER"):
         t += f" {div}"
-    return {"texto": t, "pdl": fila.get("leaguePoints"), "tier": tier}
+    v, d = fila.get("wins") or 0, fila.get("losses") or 0
+    return {"texto": t, "pdl": fila.get("leaguePoints"), "tier": tier,
+            "vitorias": v, "derrotas": d, "taxa": round(100 * v / (v + d)) if v + d else None}
 
 
 def ficha_jogador(cliente, jog, meus_jogos_ids):
@@ -1184,8 +1195,12 @@ def ficha_jogador(cliente, jog, meus_jogos_ids):
 ROTA_NOME = {"top": "top", "jungle": "selva", "middle": "mid", "bottom": "atirador", "utility": "suporte"}
 
 
-def montar_fichas(cliente, progresso=None):
-    """Lê a partida que está começando e monta a ficha dos 10 jogadores."""
+ORDEM_ROTAS = {"top": 0, "jungle": 1, "middle": 2, "bottom": 3, "utility": 4}
+
+
+def ler_times_da_partida(cliente):
+    """Os 10 jogadores da partida que está carregando, já na tela de loading.
+    Devolve (id da partida, seu time, time inimigo) ou None se o cliente ainda não sabe."""
     sessao = cliente.get("/lol-gameflow/v1/session") or {}
     dados = sessao.get("gameData") or {}
     eu = cliente.get("/lol-summoner/v1/current-summoner") or {}
@@ -1195,37 +1210,102 @@ def montar_fichas(cliente, progresso=None):
         for j in dados.get(chave) or []:
             nome = j.get("gameName") and f"{j.get('gameName')}#{j.get('tagLine', '')}" or j.get("summonerName")
             t.append({"puuid": j.get("puuid"), "championId": j.get("championId"),
-                      "selectedPosition": j.get("selectedPosition"), "nome": nome})
+                      "selectedPosition": j.get("selectedPosition"), "nome": nome,
+                      "feiticos": [x for x in (j.get("spell1Id"), j.get("spell2Id")) if x]})
         times.append(t)
-    if not any(times):
+    if not times[0] and not times[1]:
         return None
+    # alguns modos só mandam os nomes do seu time; o inimigo vem vazio até o jogo abrir
     meu_lado = 0 if any(j["puuid"] == eu.get("puuid") for j in times[0]) else 1
-    todos = times[meu_lado] + times[1 - meu_lado]
-    fichas = []
-    for i, j in enumerate(todos):
+    return dados.get("gameId"), times[meu_lado], times[1 - meu_lado], eu.get("puuid")
+
+
+def ficha_base(cliente, jog, minha_puuid):
+    """O que dá para mostrar na hora, sem ler histórico."""
+    cid = jog.get("championId")
+    nome = cliente.nome(cid) if cid else None
+    rota = (jog.get("selectedPosition") or "").lower() or None
+    rota = {"support": "utility", "mid": "middle", "bot": "bottom"}.get(rota, rota)
+    return {"nome": jog.get("nome"), "campeao": nome, "icone": cliente.icone_campeao(nome) if nome else None,
+            "rota": rota if rota in ORDEM_ROTAS else None, "eu": bool(minha_puuid) and jog.get("puuid") == minha_puuid,
+            "feiticos": [cliente.por_id("feitico", f) for f in jog.get("feiticos") or []],
+            "carregando": True, "marcas": []}
+
+
+def ordenar_por_rota(time_):
+    """Cópia do time em ordem de rota. Quem não tem rota (o inimigo na ranqueada) ganha
+    um palpite: Golpear é selva, depois a rota que a pessoa mais joga, depois o que sobrar."""
+    time_ = json.loads(json.dumps(time_))     # cópia: a outra thread continua mexendo no original
+    livres = [r for r in ORDEM_ROTAS if not any(f.get("rota") == r for f in time_)]
+    sem = [f for f in time_ if not f.get("rota")]
+    if sem and len(time_) == 5:
+        def pegar(f, r):
+            f["rota"], f["rota_chute"] = r, True
+            livres.remove(r)
+            sem.remove(f)
+        for f in list(sem):
+            if "jungle" in livres and any(x.get("id") == 11 for x in f.get("feiticos") or []):
+                pegar(f, "jungle")
+        for f in list(sem):
+            if f.get("rota_principal") in livres:
+                pegar(f, f["rota_principal"])
+        for f in list(sem):
+            pegar(f, livres[0])
+    return sorted(time_, key=lambda f: ORDEM_ROTAS.get(f.get("rota"), 9))
+
+
+def montar_fichas(cliente, publicar, progresso=None):
+    """Lê a partida que está começando. Chama publicar(fichas) assim que tem os nomes,
+    e de novo a cada jogador lido, para a tela encher aos poucos (como na tela de loading)."""
+    lido = ler_times_da_partida(cliente)
+    if not lido:
+        return None
+    id_jogo, meus, deles, minha = lido
+    jogadores = [(j, ficha_base(cliente, j, minha)) for j in meus + deles]
+    aliados = [f for _, f in jogadores[:len(meus)]]
+    inimigos = [f for _, f in jogadores[len(meus):]]
+
+    def mandar():
+        publicar({"id": id_jogo, "aliados": ordenar_por_rota(aliados), "inimigos": ordenar_por_rota(inimigos)})
+    mandar()
+    ids = {}
+    # você e o seu oponente primeiro, depois o resto
+    ordem = sorted(range(len(jogadores)), key=lambda k: (not jogadores[k][1]["eu"], k))
+    for n, k in enumerate(ordem):
+        jog, base = jogadores[k]
         if progresso:
-            progresso("Lendo os jogadores da partida", i, len(todos))
-        fichas.append(ficha_jogador(cliente, j, set()))
-        time.sleep(0.1)
+            progresso("Lendo os jogadores da partida", n, len(jogadores))
+        if not jog.get("puuid"):
+            base["carregando"] = False
+            mandar()
+            continue
+        try:
+            completa = ficha_jogador(cliente, jog, set())
+        except Exception as e:
+            registrar(f"Ficha de {jog.get('nome')}: {type(e).__name__}: {e}")
+            base["carregando"] = False
+            mandar()
+            continue
+        ids[k] = completa.pop("ids_jogos", [])
+        completa.pop("puuid", None)
+        rota_lida = base["rota"]
+        base.update(completa)
+        base["rota"] = rota_lida or completa.get("rota")
+        base["icone"] = base["icone"] or completa.get("icone")
+        base["eu"] = jogadores[k][1]["eu"]
+        base["carregando"] = False
+        mandar()
+        time.sleep(0.05)
     # grupos: jogadores do mesmo time que aparecem juntos em 2+ partidas recentes
-    def grupos(lista):
-        g = []
-        for a in range(len(lista)):
-            for b in range(a + 1, len(lista)):
-                juntos = set(lista[a]["ids_jogos"]) & set(lista[b]["ids_jogos"])
-                if len(juntos) >= 2:
-                    g.append((a, b))
-        return g
-    aliados, inimigos = fichas[:len(times[meu_lado])], fichas[len(times[meu_lado]):]
-    for lista in (aliados, inimigos):
-        for a, b in grupos(lista):
-            for x, y in ((a, b), (b, a)):
-                lista[x].setdefault("duo", []).append(lista[y]["campeao"])
-    for f in fichas:
-        f.pop("ids_jogos", None)
-        f["eu"] = f["puuid"] == eu.get("puuid")
-        f.pop("puuid", None)
-    return {"id": dados.get("gameId"), "aliados": aliados, "inimigos": inimigos}
+    for faixa in (range(len(meus)), range(len(meus), len(jogadores))):
+        faixa = list(faixa)
+        for a in faixa:
+            for b in faixa:
+                if a < b and len(set(ids.get(a, [])) & set(ids.get(b, []))) >= 2:
+                    jogadores[a][1].setdefault("duo", []).append(jogadores[b][1]["campeao"])
+                    jogadores[b][1].setdefault("duo", []).append(jogadores[a][1]["campeao"])
+    mandar()
+    return True
 
 
 def plano_de_jogo(meu, ini, fichas):
@@ -1244,17 +1324,17 @@ def plano_de_jogo(meu, ini, fichas):
     if fichas:
         alvos = []
         for f in fichas["inimigos"]:
-            ruins = [m["texto"] for m in f["marcas"] if m["tipo"] == "perigo-deles"]
+            ruins = [m["texto"] for m in f.get("marcas", []) if m["tipo"] == "perigo-deles"]
             if ruins:
                 alvos.append((len(ruins), f))
         if alvos:
             _, f = max(alvos, key=lambda x: x[0])
             rota = {"top": "no top", "jungle": "na selva", "middle": "no mid", "bottom": "no bot",
-                    "utility": "no suporte"}.get(f["rota"] or f["rota_principal"] or "", "")
+                    "utility": "no suporte"}.get(f.get("rota") or f.get("rota_principal") or "", "")
             motivo = next(m["texto"] for m in f["marcas"] if m["tipo"] == "perigo-deles")
             motivo = motivo[0].lower() + motivo[1:]
             linhas.append(f"Ponto fraco deles: {f['campeao']}{' ' + rota if rota else ''} ({motivo}).")
-        fortes = [f for f in fichas["inimigos"] if any(m["tipo"] == "forte" for m in f["marcas"])]
+        fortes = [f for f in fichas["inimigos"] if any(m["tipo"] == "forte" for m in f.get("marcas", []))]
         if fortes:
             forte = next(m["texto"] for m in fortes[0]["marcas"] if m["tipo"] == "forte")
             linhas.append(f"Cuidado com {fortes[0]['campeao']}: {forte[0].lower() + forte[1:]}.")
@@ -2352,10 +2432,10 @@ class Api:
         resta = (timer.get("adjustedTimeLeftInPhase") or 0) / 1000
         if self._auto_disponiveis is None or self._auto_disponiveis[0] != sessao.get("gameId"):
             self._auto_feito = set()
-            self._auto_disponiveis = (sessao.get("gameId"),
-                                      set(c.get("/lol-champ-select/v1/pickable-champion-ids") or []),
-                                      set(c.get("/lol-champ-select/v1/bannable-champion-ids") or []))
-        _, pegaveis, banivies = self._auto_disponiveis
+        # as listas do cliente mudam durante a seleção (e chegam vazias no planejamento): lê de novo sempre
+        pegaveis = set(c.get("/lol-champ-select/v1/pickable-champion-ids") or [])
+        banivies = set(c.get("/lol-champ-select/v1/bannable-champion-ids") or [])
+        self._auto_disponiveis = (sessao.get("gameId"), pegaveis, banivies)
         # o que já não dá para pegar ou banir
         fora = set()
         for grupo in sessao.get("actions") or []:
@@ -2421,16 +2501,26 @@ class Api:
                         if ok:
                             atual = cid
                             self._evento("ok", f"{'Ban' if tipo == 'ban' else 'Pick'} marcado: {nome}")
-                    else:
-                        self._auto_feito.add((aid, "marcar"))
-                        registrar(f"Auto {tipo}: {nome} não está disponível")
+                    elif (aid, "indisponivel", nome) not in self._auto_feito:
+                        self._auto_feito.add((aid, "indisponivel", nome))     # avisa uma vez e continua tentando
+                        registrar(f"Auto {tipo}: {nome} não está disponível agora (id {cid}, {len(validos)} disponíveis)")
+                # confirmou mas o cliente não travou: tenta de novo (até 3 vezes)
+                tentou = [x for x in self._auto_feito if isinstance(x, tuple) and x[:2] == (aid, "confirmado_em")]
+                if (aid, "confirmar") in self._auto_feito and tentou and len(tentou) < 3 \
+                        and time.monotonic() - max(x[2] for x in tentou) > 3:
+                    self._auto_feito.discard((aid, "confirmar"))
+                    registrar(f"Auto {tipo}: o cliente não travou, tentando de novo")
                 if atual and cfg.get("auto_confirmar") and (aid, "confirmar") not in self._auto_feito:
                     inicio = self._auto_feito_inicio(aid)
                     pronto = (0 < resta <= cfg.get("confirmar_com", 8)) or \
                              (resta <= 0 and time.monotonic() - inicio >= 30 - cfg.get("confirmar_com", 8))
                     if pronto:
                         ok, r = c.enviar("POST", f"/lol-champ-select/v1/session/actions/{aid}/complete")
+                        if not ok:      # alguns clientes só aceitam o PATCH com completed
+                            ok, r = c.enviar("PATCH", f"/lol-champ-select/v1/session/actions/{aid}",
+                                             {"championId": atual, "completed": True})
                         self._auto_feito.add((aid, "confirmar"))
+                        self._auto_feito.add((aid, "confirmado_em", time.monotonic()))
                         registrar(f"Auto {tipo}: confirmar -> {'ok' if ok else r}")
                         if ok:
                             self._evento("ok", "Ban confirmado" if tipo == "ban" else "Pick confirmado")
@@ -2541,6 +2631,26 @@ class Api:
             meu.update(nome=d["eu"])
         return {"contra": contra, "meu": meu} if (contra or meu) else None
 
+    def _ler_jogadores(self):
+        """Roda sozinha (não espera outras tarefas): a tela de loading dura pouco."""
+        def publicar(f):
+            if self._fichas_pedidas:
+                self._fichas = f
+        for tentativa in range(40):                 # o cliente pode demorar a mandar os times
+            if not self._fichas_pedidas:
+                return
+            try:
+                if montar_fichas(self._cliente, publicar):
+                    f = self._fichas or {}
+                    registrar(f"Jogadores lidos: {len(f.get('aliados', []))} x {len(f.get('inimigos', []))}")
+                    return
+            except ConnectionError:
+                return
+            except Exception as e:
+                registrar(f"Ler jogadores: {type(e).__name__}: {e}")
+            time.sleep(3)
+        registrar("Ler jogadores: o cliente não mandou os times da partida")
+
     def _buscar_mortes(self):
         u = self._ultima
         if "mortes" in u or self._tentativas_mortes > 20 or not u.get("id"):
@@ -2555,13 +2665,9 @@ class Api:
             registrar(f"Mortes da partida {u['id']}: {len(mortes)}")
 
     def _acompanhar_partida(self, fase):
-        if fase in ("GameStart", "InProgress") and not self._fichas_pedidas and not self._tarefa:
+        if fase in ("GameStart", "InProgress") and not self._fichas_pedidas:
             self._fichas_pedidas = True
-
-            def tarefa(progresso):
-                self._fichas = montar_fichas(self._cliente, progresso)
-                registrar(f"Fichas: {json.dumps(self._fichas, ensure_ascii=False)[:600]}")
-            self._rodar_tarefa("Lendo os jogadores da partida", tarefa)
+            threading.Thread(target=self._ler_jogadores, daemon=True).start()
         if fase in ("None", "Lobby", "Matchmaking", "ChampSelect"):
             self._fichas, self._fichas_pedidas = None, False
         if fase in ("GameStart", "InProgress"):

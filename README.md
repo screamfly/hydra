@@ -11,12 +11,12 @@
 
 <p align="center">
   <b>O Hydra acompanha seu League of Legends do draft ao pós-jogo.</b><br>
-  Diz quem banir, quem pegar e qual build, lê as duas composições, mostra quem são os 10 jogadores<br>
-  e abre o replay na hora exata de cada morte sua.
+  Diz quem banir, quem pegar e qual build, bane e escolhe sozinho se você quiser,<br>
+  mostra os 10 jogadores na tela de carregamento e abre o replay na hora exata de cada morte sua.
 </p>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="O Hydra em ação: fila, partida encontrada, seleção de campeões e build" width="320">
+  <img src="docs/demo.gif" alt="O Hydra em ação: fila, partida aceita, seleção de campeões, build e tela de carregamento" width="760">
 </p>
 
 ---
@@ -48,12 +48,12 @@ Cada cabeça da hidra é uma decisão da seleção de campeões. No emblema, a c
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/partida.png" alt="Plano de jogo e ficha dos jogadores">
-      <h3>Plano de jogo e ficha dos 10 jogadores</h3>
-      Quando a partida começa: elo, partidas com o campeão, primeira vez no campeão, fora da rota principal, sequência de vitórias ou derrotas e quem joga em grupo. Tudo resumido em até três frases de plano.
+      <img src="docs/partida.png" alt="Os dois times na tela de carregamento">
+      <h3>Tela de carregamento: os 10 jogadores</h3>
+      Assim que a partida começa a carregar, os dois times aparecem frente a frente por rota: elo e PDL, vitórias na temporada, partidas com o campeão, primeira vez no campeão, sequência de vitórias ou derrotas e quem joga em grupo. Em cima, um plano de jogo em até três frases. Ctrl+Tab mostra e esconde.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/pos-jogo.png" alt="Revisão das mortes no replay">
+      <p align="center"><img src="docs/pos-jogo.png" alt="Revisão das mortes no replay" width="260"></p>
       <h3>Revisão das mortes</h3>
       Depois da partida, a lista das suas mortes com o tempo e quem te matou. Um clique abre o replay oficial 15 segundos antes daquela morte.
     </td>
@@ -65,13 +65,15 @@ E mais:
 - **Aceitar partida sozinho**, com alguns segundos de espera para você poder recusar.
 - **Seleção automática**: deixe escolhido antes da fila com quem vai jogar e quem vai banir. Na sua vez, o Hydra marca o primeiro livre da lista e, se você quiser, confirma perto do fim do tempo.
 - **Runas "Hydra - Runas"**: a página entra no cliente sozinha. Sem runas na sua build, usa as recomendadas pelo próprio cliente.
-- **Atalho Ctrl+Tab** para mostrar e esconder o Hydra da seleção de campeões ao fim da partida.
+- **Atalho Ctrl+Tab** para mostrar e esconder o Hydra da seleção de campeões ao fim da partida, também em tela cheia.
+- **Status no Discord**: seus amigos veem "Jogando Hydra" com a fase do draft e o campeão.
 - **Seu histórico por matchup**: seu placar, KDA e farm por minuto contra cada campeão, preenchido também com as suas partidas antigas.
 - **Visual Hydra no cliente**: o Hydra escolhe, entre os ícones e skins que você tem, os mais vermelhos e coloca o status "🔴 Hydra" no chat. Um clique volta tudo como era.
 - **Encaixe no cliente**: a janela do Hydra gruda na lateral do cliente e acompanha quando ele se move.
 - **Atualização automática**: quando sai versão nova, o Hydra avisa e se atualiza sozinho, conferindo a assinatura do arquivo.
 
 <p align="center"><img src="docs/configuracoes.png" alt="Configurações do Hydra" width="640"></p>
+<p align="center"><sub>As configurações ficam numa janela própria, em cinco abas: seleção de campeões, monos e matchups, durante a partida, Discord e visual, e sobre.</sub></p>
 
 ## Seguro por escolha
 
@@ -90,22 +92,32 @@ Nenhum programa de terceiros tem garantia oficial da Riot. O Hydra é feito para
 
 ## Instalação
 
-1. Instale o [Python 3.9 ou mais novo](https://www.python.org/downloads/). No instalador, marque **Add python.exe to PATH**.
-2. Baixe a [última versão](https://github.com/screamfly/hydra/releases/latest) e descompacte numa pasta só para o Hydra.
-3. Na barra de endereço dessa pasta, digite `cmd` e aperte Enter. No terminal:
+1. Baixe o **Hydra-windows.zip** da [última versão](https://github.com/screamfly/hydra/releases/latest).
+2. Descompacte numa pasta só para o Hydra (por exemplo, `Documentos\Hydra`).
+3. Abra o **Hydra.exe**. Não precisa instalar Python nem nada mais.
+
+Com o cliente do LoL aberto, o Hydra conecta sozinho. As próximas versões chegam pelo próprio app: quando sair uma, aparece o aviso e um clique atualiza.
+
+Se o Windows Defender reclamar do arquivo, é um alarme falso comum em programas novos e sem assinatura paga. O código está todo aqui no repositório.
+
+<details>
+<summary>Rodar pelo código, com Python</summary>
+
+1. Instale o [Python 3.9 ou mais novo](https://www.python.org/downloads/) marcando **Add python.exe to PATH**.
+2. Baixe o `hydra.zip` da última versão e descompacte.
+3. Na pasta, rode:
 
 ```
 py -m pip install pywebview
 py hydra.py
 ```
-
-Com o cliente do LoL aberto, o Hydra conecta sozinho. Um instalador `.exe` que dispensa o Python está a caminho.
+</details>
 
 ## Primeiros passos
 
-1. **Engrenagem ⚙ › Monos**: cadastre 2 ou 3 monos do seu campeão principal e clique em **Atualizar builds dos monos**.
-2. **Engrenagem ⚙ › Replay**: clique em **Ligar API de replay** para a revisão de mortes funcionar.
-3. **Seus bans, pool e dicas por matchup** ficam no `meus_matchups.json`. Abra pela engrenagem.
+1. **⚙ › Seleção de campeões**: escolha com quem você vai jogar e quem vai banir, em ordem. Ligue banir, escolher e confirmar sozinho se quiser.
+2. **⚙ › Monos e matchups**: cadastre 2 ou 3 monos do seu campeão principal e clique em **Atualizar builds dos monos**.
+3. **⚙ › Durante a partida**: confira o atalho e ligue a API de replay para a revisão de mortes.
 4. Entre na fila. O resto aparece sozinho.
 
 ## Seus dados ficam no seu PC
@@ -123,11 +135,12 @@ Dúvidas, bugs e sugestões: [servidor do Hydra no Discord](https://discord.gg/f
 | `hydra.py` | Conexão com o cliente, análises, importação e atualização |
 | `interface.html` | A janela do Hydra (HTML, CSS e JavaScript, sem dependências) |
 | `meus_matchups.json` | Exemplo de bans, pool, builds e dicas |
-| `publicar_versao.py` | Gera o `hydra.zip` e a assinatura SHA-256 para uma versão nova |
+| `publicar_versao.py` | Gera o `hydra.zip`, o `Hydra-windows.zip` e as assinaturas SHA-256 |
+| `gerar_exe.bat` | Monta o `Hydra.exe` (pasta `dist\Hydra`) com o PyInstaller |
 
-Abrir o `interface.html` direto no navegador mostra o **modo demonstração**, com dados de exemplo: dá para mexer no visual sem o jogo aberto.
+Abrir o `interface.html` direto no navegador mostra o **modo demonstração**, com dados de exemplo: dá para mexer no visual sem o jogo aberto. Use `#partida` no fim do endereço para ver a tela de carregamento e `#config` para as configurações.
 
-Para lançar uma versão: mude `VERSAO` no `hydra.py`, rode `py publicar_versao.py` e crie uma release com a tag `vX.Y.Z`, anexando `hydra.zip` e `hydra.zip.sha256`.
+Para lançar uma versão: mude `VERSAO` no `hydra.py` e crie uma release com a tag `vX.Y.Z`. O GitHub Actions monta e anexa os arquivos sozinho.
 
 ---
 

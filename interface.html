@@ -514,12 +514,6 @@
   .cfgw-x { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 9px; background: none; color: var(--cinza); font-size: 17px; cursor: pointer; }
   .cfgw-x:hover { background: var(--escama2); color: var(--osso); }
   .cfgw-corpo { flex: 1; overflow-y: auto; padding: 18px 26px 26px; }
-  body.modo-config .secao { background: none; border: 0; padding: 0; margin: 0; }
-  body.modo-config .secao h3 { display: none; }
-  body.modo-config .secao > p { font-size: 13.5px; margin-bottom: 14px; max-width: 620px; }
-  body.modo-config .secao .opcao { padding: 14px 16px; background: var(--escama); border: 1px solid var(--linha); border-radius: 11px; margin-bottom: 8px; }
-  body.modo-config .secao .opcao + .opcao { border-top: 1px solid var(--linha); }
-  body.modo-config .secao .opcao:hover { border-color: var(--apagado); }
   body.modo-config .opcao span { font-size: 14px; font-weight: 700; }
   body.modo-config .opcao small { font-size: 12.5px; font-weight: 500; margin-top: 2px; }
   body.modo-config .btn { padding: 10px 16px; font-size: 13.5px; }
@@ -547,15 +541,7 @@
   .cfgw-cab.troca h1, .cfgw-cab.troca p { animation: titulo-in .4s cubic-bezier(.2,.9,.3,1) both; }
   .cfgw-cab.troca p { animation-delay: .05s; }
   @keyframes titulo-in { from { opacity: 0; transform: translateX(-10px); } }
-  body.modo-config .secao.entra-cfg > * { animation: item-in .42s cubic-bezier(.2,.9,.3,1) both; }
-  body.modo-config .secao.entra-cfg > *:nth-child(2) { animation-delay: .04s; } body.modo-config .secao.entra-cfg > *:nth-child(3) { animation-delay: .08s; }
-  body.modo-config .secao.entra-cfg > *:nth-child(4) { animation-delay: .12s; } body.modo-config .secao.entra-cfg > *:nth-child(5) { animation-delay: .16s; }
-  body.modo-config .secao.entra-cfg > *:nth-child(n+6) { animation-delay: .2s; }
   @keyframes item-in { from { opacity: 0; transform: translateY(10px); } }
-  body.modo-config .secao.entra-cfg { animation: none; }
-  body.modo-config .secao .opcao { transition: border-color .2s, transform .2s cubic-bezier(.3,1.4,.5,1), box-shadow .2s, background .2s; }
-  body.modo-config .secao .opcao:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.35); border-color: rgba(215,38,61,.45); }
-  body.modo-config .secao .opcao:active { transform: translateY(0) scale(.99); }
   body.modo-config .trilho-t { width: 40px; height: 22px; border-radius: 11px; }
   body.modo-config .trilho-t::after { width: 16px; height: 16px; top: 3px; left: 3px; transition: left .3s cubic-bezier(.3,1.5,.5,1), width .15s, background .2s; }
   body.modo-config .opcao:active .trilho-t::after { width: 21px; }
@@ -763,6 +749,74 @@
   .lc-bt { width: 22px; height: 22px; border: 0; border-radius: 50%; background: none; color: var(--cinza); cursor: pointer; font-size: 12px; transition: background .2s, color .2s; }
   .lc-bt:hover { background: var(--escama); color: var(--osso); }
   .lc-vazio { color: var(--apagado); font-size: 12px; }
+
+  /* ===== configurações: cartões agrupados, estilo painel de controle ===== */
+  body.modo-config .cfgw-corpo { padding: 20px 26px 30px; }
+  body.modo-config .secao { background: var(--escama); border: 1px solid var(--linha); border-radius: 14px; padding: 0; margin: 0 0 14px; overflow: hidden; max-width: 680px; scroll-margin-top: 10px; }
+  body.modo-config .secao.entra-cfg { animation: item-in .45s cubic-bezier(.2,.9,.3,1) both; }
+  body.modo-config .secao h3 { display: flex; align-items: center; gap: 9px; font: 800 18px var(--titulo); letter-spacing: .2px; padding: 14px 18px 0; margin: 0; }
+  body.modo-config .secao h3::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--sangue); }
+  body.modo-config .secao > p { font-size: 12.5px; color: var(--cinza); margin: 4px 18px 10px; max-width: 600px; line-height: 1.5; }
+  body.modo-config .secao > .opcao, body.modo-config .secao > .lista-camps, body.modo-config .secao > .linha-botoes,
+  body.modo-config .secao > .campo, body.modo-config .secao > .seg, body.modo-config .secao > .btn { margin-left: 0; margin-right: 0; }
+  body.modo-config .secao .opcao { padding: 13px 18px; margin: 0; border-top: 1px solid var(--linha); background: none; border-radius: 0; transition: background .2s; }
+  body.modo-config .secao .opcao:hover { background: rgba(255,255,255,.02); }
+  body.modo-config .secao .lista-camps { margin: 0; border: 0; border-top: 1px solid var(--linha); border-radius: 0; background: none; padding: 13px 18px; }
+  body.modo-config .secao .lista-camps::before { top: 13px; bottom: 13px; }
+  body.modo-config .secao > .seg, body.modo-config .secao > .campo, body.modo-config .secao > .linha-botoes { margin: 0 18px 14px; }
+  body.modo-config .secao > .btn { margin: 4px 18px 16px; }
+  body.modo-config .secao > *:last-child.opcao, body.modo-config .secao > *:last-child.lista-camps { padding-bottom: 15px; }
+  body.modo-config .secao .erro-campo { margin: 0 18px; }
+  body.modo-config .secao > :not(h3):not(p):not(.opcao):not(.lista-camps):not(.btn):not(.seg):not(.campo):not(.linha-botoes) { margin-left: 18px; margin-right: 18px; }
+  body.modo-config .secao { padding-bottom: 4px; }
+
+  /* ===== tela de loading: os dois times lado a lado ===== */
+  body.partida main#tela { overflow-y: auto; padding: 14px 18px 18px; }
+  .confronto { display: grid; grid-template-columns: 1fr 58px 1fr; gap: 6px 0; align-items: stretch; }
+  .confronto .lado-cab { display: flex; align-items: baseline; gap: 10px; padding: 0 4px 4px; }
+  .confronto .lado-cab h2 { font: 800 19px var(--titulo); margin: 0; }
+  .confronto .lado-cab small { color: var(--cinza); font-size: 12px; }
+  .confronto .lado-cab.ini h2 { color: #ff8c97; }
+  .confronto .rota-meio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--apagado); font: 700 10.5px var(--titulo); letter-spacing: .4px; }
+  .confronto .rota-meio i { width: 1px; flex: 1; background: linear-gradient(var(--linha), transparent); }
+  .confronto .rota-meio b { color: var(--cinza); font-size: 11px; }
+  .jogador { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 7px 12px; background: var(--escama); border: 1px solid var(--linha); border-radius: 12px; min-height: 66px; position: relative; overflow: hidden; transition: border-color .25s, background .25s; }
+  .jogador:hover { border-color: var(--apagado); }
+  .jogador.eu { border-color: var(--sangue); background: linear-gradient(90deg, rgba(215,38,61,.14), var(--escama) 60%); }
+  .jogador.ini { border-left: 3px solid rgba(255,90,106,.55); }
+  .jogador.aliado { border-left: 3px solid rgba(90,208,138,.45); }
+  .jogador.eu { border-left: 3px solid var(--sangue); }
+  .jogador .rosto { display: flex; gap: 4px; align-items: center; }
+  .jogador .feit { display: flex; flex-direction: column; gap: 3px; }
+  .jogador .quem { min-width: 0; }
+  .jogador .quem b { font: 700 15.5px/1.15 var(--titulo); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jogador .quem .camp { color: var(--cinza); font-size: 12px; }
+  .jogador .marcas { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+  .jogador .marcas .tag { font-size: 10.5px; padding: 2px 7px; }
+  .jogador .numeros { text-align: right; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
+  .jogador .elo { font: 800 14px var(--titulo); white-space: nowrap; }
+  .jogador .elo small { font: 600 11px var(--corpo, inherit); color: var(--cinza); margin-left: 4px; }
+  .jogador .temp { font-size: 11.5px; color: var(--cinza); white-space: nowrap; }
+  .jogador .temp b { color: var(--osso); }
+  .jogador .barra-v { width: 92px; height: 4px; border-radius: 2px; background: rgba(255,90,106,.35); overflow: hidden; }
+  .jogador .barra-v i { display: block; height: 100%; background: #5ad08a; transition: width .6s cubic-bezier(.2,.9,.3,1); }
+  .jogador .recente { font-size: 11px; color: var(--cinza); white-space: nowrap; }
+  .jogador .carga { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .jogador .carga i { display: block; height: 9px; border-radius: 4px; background: linear-gradient(90deg, var(--escama2), rgba(255,255,255,.08), var(--escama2)); background-size: 200% 100%; animation: brilho 1.2s linear infinite; }
+  .jogador.vazio-j { opacity: .45; justify-content: center; display: flex; color: var(--apagado); font-size: 12px; }
+  .jogador.entra { animation: surge .4s cubic-bezier(.2,.9,.3,1) both; }
+  .jogador.troca { animation: troca-j .45s ease both; }
+  @keyframes troca-j { from { background: rgba(215,38,61,.12); } }
+  @keyframes brilho { to { background-position: -200% 0; } }
+  .tier-IRON { color: #a19d94; } .tier-BRONZE { color: #c98b5e; } .tier-SILVER { color: #b9c4cc; } .tier-GOLD { color: #e7c25b; }
+  .tier-PLATINUM { color: #4fc7b5; } .tier-EMERALD { color: #3fd07a; } .tier-DIAMOND { color: #7aa7ff; }
+  .tier-MASTER { color: #c77dff; } .tier-GRANDMASTER { color: #ff6b6b; } .tier-CHALLENGER { color: #ffd76a; }
+  .plano-faixa { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .plano-faixa .pf { flex: 1 1 260px; display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border-radius: 11px; background: var(--escama); border: 1px solid var(--linha); font-size: 12.5px; line-height: 1.45; }
+  .plano-faixa .pf::before { content: ""; flex: none; width: 4px; align-self: stretch; border-radius: 2px; background: var(--sangue); }
+  .partida-topo { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; }
+  .partida-topo h1 { font: 800 24px var(--titulo); margin: 0; }
+  .partida-topo span { color: var(--cinza); font-size: 12.5px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -1391,6 +1445,103 @@ function cardFichas(f) {
   return box;
 }
 
+
+// ---- tela de loading: os dois times lado a lado, como no Porofessor
+const ROTAS_ORDEM = ["top", "jungle", "middle", "bottom", "utility"];
+const ROTA_NOME_MEIO = { top: "TOP", jungle: "SELVA", middle: "MID", bottom: "ADC", utility: "SUP" };
+
+function parearPorRota(f) {
+  const a = f.aliados || [], b = f.inimigos || [];
+  const todosComRota = [...a, ...b].every(x => x.rota);
+  if (todosComRota) {
+    const linhas = ROTAS_ORDEM.map(r => [a.find(x => x.rota === r), b.find(x => x.rota === r), r]);
+    const sobra = [a.filter(x => !ROTAS_ORDEM.includes(x.rota)), b.filter(x => !ROTAS_ORDEM.includes(x.rota))];
+    return linhas.filter(l => l[0] || l[1]).concat(sobra[0].map((x, i) => [x, sobra[1][i], null]));
+  }
+  const n = Math.max(a.length, b.length, 1), out = [];
+  for (let i = 0; i < n; i++) out.push([a[i], b[i], (a[i] && a[i].rota) || (b[i] && b[i].rota) || null]);
+  return out;
+}
+
+function linhaJogador(j, inimigo) {
+  if (!j) { const v = el("div", "jogador vazio-j", "Esperando o jogo mandar este jogador"); return v; }
+  const c = el("div", "jogador " + (j.eu ? "eu" : inimigo ? "ini" : "aliado"));
+  const rosto = el("div", "rosto");
+  rosto.appendChild(icone({ nome: j.campeao || "?", icone: j.icone }, 46));
+  if (j.feiticos && j.feiticos.length) {
+    const fe = el("div", "feit"); j.feiticos.forEach(x => fe.appendChild(icone(x, 21))); rosto.appendChild(fe);
+  }
+  c.appendChild(rosto);
+  const q = el("div", "quem");
+  q.appendChild(el("b", null, j.eu ? "Você" : (j.nome || "Jogador oculto")));
+  const camp = [j.campeao];
+  if (!j.carregando && j.jogos) camp.push(j.com_campeao ? `${j.com_campeao} de ${j.jogos} jogos com ele` : "não jogou com ele nas últimas " + j.jogos);
+  q.appendChild(el("div", "camp", camp.filter(Boolean).join(", ")));
+  const marcas = el("div", "marcas");
+  (j.marcas || []).forEach(m => marcas.appendChild(el("span", "tag" + ((m.tipo === "forte") === !!inimigo ? "" : " verde"), m.texto)));
+  if (j.duo) marcas.appendChild(el("span", "tag neutra", "Em grupo com " + j.duo.join(", ")));
+  if (marcas.children.length) q.appendChild(marcas);
+  c.appendChild(q);
+  const n = el("div", "numeros");
+  if (j.carregando) {
+    const cg = el("div", "carga");
+    [70, 96, 54].forEach(w => { const i = el("i"); i.style.width = w + "px"; cg.appendChild(i); });
+    n.appendChild(cg);
+  } else {
+    const e = el("div", "elo" + (j.elo ? " tier-" + j.elo.tier : ""), j.elo ? j.elo.texto : "Sem elo na solo");
+    if (j.elo && j.elo.pdl != null) e.appendChild(el("small", null, j.elo.pdl + " PDL"));
+    n.appendChild(e);
+    if (j.elo && j.elo.taxa != null) {
+      const t = el("div", "temp"); t.append(el("b", null, j.elo.taxa + "%"), ` na temporada, ${j.elo.vitorias + j.elo.derrotas} jogos`);
+      n.appendChild(t);
+      const bar = el("div", "barra-v"); const i = el("i"); i.style.width = j.elo.taxa + "%"; bar.appendChild(i); n.appendChild(bar);
+    }
+    if (j.taxa != null) n.appendChild(el("div", "recente", `${j.taxa}% nas últimas ${j.jogos}`));
+  }
+  c.appendChild(n);
+  return c;
+}
+
+function montarConfronto(f, box, primeira) {
+  const linhas = parearPorRota(f);
+  const novo = [];
+  const cabA = el("div", "lado-cab"); cabA.append(el("h2", null, "Seu time"));
+  const cabM = el("div");
+  const cabB = el("div", "lado-cab ini"); cabB.append(el("h2", null, "Time inimigo"));
+  const lidos = [...(f.aliados || []), ...(f.inimigos || [])].filter(x => !x.carregando).length;
+  const total = (f.aliados || []).length + (f.inimigos || []).length;
+  if (lidos < total) cabB.append(el("small", null, `lendo ${lidos} de ${total}`));
+  novo.push(cabA, cabM, cabB);
+  linhas.forEach(([a, b, r], i) => {
+    const ca = linhaJogador(a, false), cb = linhaJogador(b, true);
+    ca.dataset.ret = JSON.stringify(a || null); cb.dataset.ret = JSON.stringify(b || null);
+    const m = el("div", "rota-meio"); m.append(el("i"), el("b", null, ROTA_NOME_MEIO[r] || "VS"), el("i"));
+    m.dataset.ret = r || "";
+    if (primeira && MOVIMENTO) [ca, cb].forEach(x => { x.classList.add("entra"); x.style.animationDelay = (i * 0.06) + "s"; });
+    novo.push(ca, m, cb);
+  });
+  if (primeira || box.children.length !== novo.length) { box.replaceChildren(...novo); return; }
+  // atualiza só o que mudou, sem piscar a tela toda
+  novo.forEach((n, i) => {
+    const velho = box.children[i];
+    if (velho.dataset.ret !== undefined && velho.dataset.ret === n.dataset.ret) return;
+    if (n.classList.contains("jogador") && MOVIMENTO) n.classList.add("troca");
+    velho.replaceWith(n);
+  });
+}
+
+function cardConfronto(f) {
+  const box = el("div", "confronto");
+  if (!f) {
+    const vazio = { aliados: [0, 1, 2, 3, 4].map(() => ({ carregando: true, nome: "…", campeao: "" })),
+                    inimigos: [0, 1, 2, 3, 4].map(() => ({ carregando: true, nome: "…", campeao: "" })) };
+    montarConfronto(vazio, box, true);
+    return box;
+  }
+  montarConfronto(f, box, true);
+  return box;
+}
+
 function cardMortes(u) {
   const box = el("div", "mortes");
   if (!u.mortes) { box.appendChild(el("p", "vazio-txt", "Buscando a linha do tempo da partida…")); return box; }
@@ -1440,15 +1591,19 @@ function secoesFora(d) {
     } });
   } else if (d.fase === "InProgress" || d.fase === "GameStart") {
     buscaDesde = null;
+    s.push({ chave: "partida-topo", retrato: d.fase, criar: () => {
+      const t = el("div", "partida-topo");
+      t.append(el("h1", null, d.fase === "GameStart" ? "Carregando a partida" : "Em partida"),
+               el("span", null, "Ctrl+Tab mostra e esconde esta tela"));
+      return t;
+    } });
     if (d.plano && d.plano.length) s.push({ chave: "plano", retrato: retrato(d.plano), criar: () => {
-      const c = el("section", "plano");
-      c.appendChild(el("h2", null, "Plano de jogo"));
-      const ul = el("ul");
-      d.plano.forEach((t, i) => { const li = el("li", null, t); li.style.animation = `surge .45s ${0.15 + i * 0.12}s both`; ul.appendChild(li); });
-      c.appendChild(ul);
+      const c = el("div", "plano-faixa");
+      d.plano.forEach((t, i) => { const p = el("div", "pf", t); if (MOVIMENTO) p.style.animation = `surge .45s ${0.1 + i * 0.1}s both`; c.appendChild(p); });
       return c;
     } });
-    s.push({ chave: "fichas", retrato: retrato(d.fichas || null), criar: () => cardFichas(d.fichas) });
+    s.push({ chave: "confronto", retrato: retrato(d.fichas || null), criar: () => cardConfronto(d.fichas),
+             atualizar: no => { if (d.fichas) montarConfronto(d.fichas, no, !no.querySelector(".jogador:not(.vazio-j)") || no.dataset.id !== String(d.fichas.id)); no.dataset.id = String(d.fichas && d.fichas.id); } });
   } else {
     buscaDesde = null;
     s.push({ chave: "pronto-draft", retrato: retrato(d.ultima || null), criar: () => {
@@ -1510,13 +1665,15 @@ async function desenhar(d) {
   }
   ultimaTela = tipoTela;
   if (primeira) { inimigosAntes = []; tela.scrollTop = 0; }
-  const largo = tipoTela === "selecao";
+  const emPartida = d.tela === "esperando" && (d.fase === "InProgress" || d.fase === "GameStart");
+  const largo = tipoTela === "selecao" || emPartida;
+  document.body.classList.toggle("partida", emPartida);
   if (largo !== document.body.classList.contains("largo")) {
     document.body.classList.toggle("largo", largo);
     try { api().modo_janela && api().modo_janela(largo ? "largo" : "fino"); } catch (e) {}
     tela.replaceChildren();
   }
-  if (largo) desenharColunas(tela, secoesSelecao(d), primeira);
+  if (tipoTela === "selecao") desenharColunas(tela, secoesSelecao(d), primeira);
   else reconciliar(tela, secoesFora(d), primeira);
   antes = d;
 }
@@ -1768,40 +1925,72 @@ function moverMarcador() {
   m.style.top = on.offsetTop + "px"; m.style.height = on.offsetHeight + "px";
 }
 
+// categorias da janela de configurações: poucas, cada uma com cartões agrupados
+const CATEGORIAS_CFG = [
+  ["selecao", "Seleção de campeões", "Fila, escolha automática e a build que vai para o cliente",
+   ["Fila", "Seleção automática", "Build"], '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'],
+  ["monos", "Monos e matchups", "Quem você copia e o que fazer contra cada campeão",
+   ["Monos", "Seus matchups", "Histórico"], '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'],
+  ["partida", "Durante a partida", "Atalho para o Hydra e replay das suas mortes",
+   ["Durante a partida", "Replay"], '<rect x="2" y="6" width="20" height="12" rx="3"/><path d="M7 12h4M9 10v4M15 11h.01M18 13h.01"/>'],
+  ["perfil", "Discord e visual", "Seu status para os amigos e a cara do cliente",
+   ["Discord", "Visual Hydra no cliente"], '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],
+  ["sobre", "Sobre o Hydra", "Versão, atualizações e ajuda",
+   ["Versão"], '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>'],
+];
+const TITULO_CARTAO = { "Durante a partida": "Atalho", "Visual Hydra no cliente": "Visual Hydra", "Versão": "Atualizações" };
+
 function montarNavConfig() {
   const lista = document.getElementById("cfgw-lista");
   lista.replaceChildren(el("span", "marcador"));
-  document.querySelectorAll("#painel-corpo .secao").forEach((sec, i) => {
+  const corpo = document.getElementById("painel-corpo");
+  const porNome = {};
+  corpo.querySelectorAll(".secao").forEach(sec => {
     const h = sec.querySelector("h3"); if (!h) return;
-    const nome = h.textContent;
-    sec.dataset.nome = nome;
-    const [sub, svg] = SECOES_CFG[nome] || ["", '<circle cx="12" cy="12" r="3"/>'];
+    sec.dataset.nome = h.textContent;
+    porNome[h.textContent] = sec;
+  });
+  CATEGORIAS_CFG.forEach(([id, nome, , secoes, svg]) => {
+    secoes.forEach(n => {          // cada seção vira um cartão com título
+      const sec = porNome[n]; if (!sec) return;
+      sec.dataset.cat = id;
+      sec.querySelector("h3").textContent = TITULO_CARTAO[n] || n;
+      corpo.appendChild(sec);      // na ordem da categoria
+    });
     const b = el("button");
-    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${NOME_CURTO[nome] || nome}</span>`;
-    b.dataset.nome = nome;
-    b.onclick = () => mostrarSecaoCfg(nome);
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${nome}</span>`;
+    b.dataset.cat = id;
+    b.onclick = () => mostrarSecaoCfg(id);
     lista.appendChild(b);
   });
 }
 
-function mostrarSecaoCfg(nome) {
+function mostrarSecaoCfg(cat) {
   const secoes = [...document.querySelectorAll("#painel-corpo .secao")];
   if (!secoes.length) return;
-  const alvo = secoes.find(s => s.dataset.nome === nome) || secoes[0];
-  secaoCfg = alvo.dataset.nome;
-  secoes.forEach(s => { s.hidden = s !== alvo; });
-  alvo.classList.remove("entra-cfg"); void alvo.offsetWidth; alvo.classList.add("entra-cfg");
-  document.querySelectorAll("#cfgw-lista button").forEach(b => b.classList.toggle("on", b.dataset.nome === secaoCfg));
+  const c = CATEGORIAS_CFG.find(x => x[0] === cat) || CATEGORIAS_CFG[0];
+  secaoCfg = c[0];
+  let n = 0;
+  secoes.forEach(s => {
+    const mostra = s.dataset.cat === secaoCfg;
+    s.hidden = !mostra;
+    if (mostra) { s.style.animationDelay = (n++ * 0.06) + "s"; s.classList.remove("entra-cfg"); void s.offsetWidth; s.classList.add("entra-cfg"); }
+  });
+  document.querySelectorAll("#cfgw-lista button").forEach(b => b.classList.toggle("on", b.dataset.cat === secaoCfg));
   moverMarcador();
   const cab = document.querySelector(".cfgw-cab"); cab.classList.remove("troca"); void cab.offsetWidth; cab.classList.add("troca");
-  document.getElementById("cfgw-titulo").textContent = NOME_CURTO[secaoCfg] || secaoCfg;
-  document.getElementById("cfgw-sub").textContent = (SECOES_CFG[secaoCfg] || [""])[0];
+  document.getElementById("cfgw-titulo").textContent = c[1];
+  document.getElementById("cfgw-sub").textContent = c[2];
   document.getElementById("painel-corpo").scrollTop = 0;
 }
 
 function irParaSecao(secao, campeao) {
-  const mapa = { auto: "Seleção automática", monos: "Monos", replay: "Replay", partida: "Durante a partida", fila: "Fila", build: "Build" };
-  mostrarSecaoCfg(mapa[secao] || secaoCfg || "Fila");
+  const mapa = { auto: "selecao", fila: "selecao", build: "selecao", monos: "monos", matchups: "monos", replay: "partida", partida: "partida", discord: "perfil", visual: "perfil", sobre: "sobre" };
+  mostrarSecaoCfg(mapa[secao] || secaoCfg || "selecao");
+  if (secao === "auto" || secao === "monos") {
+    const alvo = [...document.querySelectorAll("#painel-corpo .secao")].find(x => x.dataset.nome === (secao === "auto" ? "Seleção automática" : "Monos"));
+    if (alvo) setTimeout(() => alvo.scrollIntoView({ block: "start", behavior: "smooth" }), 200);
+  }
   if (campeao) { const c = document.querySelector("#sec-monos input"); if (c) { c.value = campeao; c.focus(); } }
 }
 
@@ -2147,15 +2336,36 @@ const DEMO = {
 };
 let demoCfg = { auto_pick_lista: ["Ahri", "Syndra"], auto_ban_lista: ["Zed", "Yasuo"], auto_usar_sugestao: true, auto_banir: true, auto_escolher: true, auto_confirmar: false, confirmar_com: 8, atalho_ligado: true, atalho_partida: "Ctrl+Tab", aceitar_automatico: true, importar_runas: true, importar_itens: true, atraso_segundos: 2, fonte_build: "monos", build_adaptativa: true, encaixar: true, visual_ativo: false, status_discord: true };
 let demoMonos = { Ahri: ["MonoAhri#BR1", "Raposa#KR1"], Yasuo: ["Vento#BR1"] };
-const DEMO_FICHAS = {
-  aliados: [{ eu: true, campeao: "Ahri", rota: "middle", jogos: 20, com_campeao: 17, taxa: 60, elo: { texto: "Platina II" }, marcas: [{ tipo: "forte", texto: "Mono Ahri" }] },
-            { nome: "Leão#BR1", campeao: "Garen", rota: "top", jogos: 20, com_campeao: 4, taxa: 45, elo: { texto: "Platina IV" }, marcas: [] }],
-  inimigos: [{ nome: "Ventania#BR1", campeao: "Yasuo", rota: "middle", jogos: 20, com_campeao: 16, taxa: 55, elo: { texto: "Diamante IV" }, marcas: [{ tipo: "forte", texto: "Mono Yasuo" }, { tipo: "perigo-deles", texto: "4 derrotas seguidas" }] },
-             { nome: "Mestre#BR1", campeao: "Master Yi", rota: "jungle", jogos: 20, com_campeao: 0, taxa: 50, elo: { texto: "Platina I" }, marcas: [{ tipo: "perigo-deles", texto: "Primeira vez de Master Yi nas últimas 20" }, { tipo: "perigo-deles", texto: "Fora da rota (joga mais de top)" }], duo: ["Vayne"] },
-             { nome: "Pistoleira#BR1", campeao: "Vayne", rota: "bottom", jogos: 20, com_campeao: 9, taxa: 65, elo: { texto: "Platina I" }, marcas: [{ tipo: "forte", texto: "5 vitórias seguidas" }], duo: ["Master Yi"] }]
-};
+const DEMO_FICHAS = (() => {
+  const E = (texto, tier, pdl, v, d) => ({ texto, tier, pdl, vitorias: v, derrotas: d, taxa: Math.round(100 * v / (v + d)) });
+  const F = (a, b) => [{ nome: a }, { nome: b }];
+  return {
+    id: 1,
+    aliados: [
+      { nome: "Leão#BR1", campeao: "Garen", rota: "top", jogos: 20, com_campeao: 4, taxa: 45, sequencia: -1, elo: E("Platina IV", "PLATINUM", 12, 61, 66), feiticos: F("Flash", "Teleporte"), marcas: [] },
+      { nome: "Mato#BR1", campeao: "Lee Sin", rota: "jungle", jogos: 20, com_campeao: 11, taxa: 55, sequencia: 3, elo: E("Esmeralda IV", "EMERALD", 40, 88, 79), feiticos: F("Golpear", "Flash"), marcas: [{ tipo: "forte", texto: "3 vitórias seguidas" }] },
+      { eu: true, campeao: "Ahri", rota: "middle", jogos: 20, com_campeao: 17, taxa: 60, sequencia: 2, elo: E("Platina II", "PLATINUM", 45, 70, 58), feiticos: F("Flash", "Incendiar"), marcas: [{ tipo: "forte", texto: "Mono Ahri" }] },
+      { nome: "Tiro#BR1", campeao: "Jinx", rota: "bottom", jogos: 20, com_campeao: 7, taxa: 50, sequencia: 1, elo: E("Platina III", "PLATINUM", 77, 40, 41), feiticos: F("Flash", "Curar"), marcas: [], duo: ["Lulu"] },
+      { nome: "Fada#BR1", campeao: "Lulu", rota: "utility", jogos: 20, com_campeao: 9, taxa: 52, sequencia: 0, elo: E("Ouro I", "GOLD", 88, 102, 97), feiticos: F("Flash", "Exaustão"), marcas: [], duo: ["Jinx"] }],
+    inimigos: [
+      { nome: "Muralha#BR1", campeao: "Malphite", rota: "top", jogos: 20, com_campeao: 6, taxa: 40, sequencia: -4, elo: E("Platina III", "PLATINUM", 20, 50, 61), feiticos: F("Flash", "Teleporte"), marcas: [{ tipo: "perigo-deles", texto: "4 derrotas seguidas" }] },
+      { nome: "Mestre#BR1", campeao: "Master Yi", rota: "jungle", jogos: 20, com_campeao: 0, taxa: 50, sequencia: 1, elo: E("Platina I", "PLATINUM", 3, 33, 30), feiticos: F("Golpear", "Flash"), marcas: [{ tipo: "perigo-deles", texto: "Primeira vez de Master Yi nas últimas 20" }], duo: ["Vayne"] },
+      { nome: "Ventania#BR1", campeao: "Yasuo", rota: "middle", jogos: 20, com_campeao: 16, taxa: 55, sequencia: 1, elo: E("Diamante IV", "DIAMOND", 30, 140, 121), feiticos: F("Flash", "Incendiar"), marcas: [{ tipo: "forte", texto: "Mono Yasuo" }] },
+      { nome: "Pistoleira#BR1", campeao: "Vayne", rota: "bottom", jogos: 20, com_campeao: 9, taxa: 65, sequencia: 5, elo: E("Platina I", "PLATINUM", 61, 59, 44), feiticos: F("Flash", "Curar"), marcas: [{ tipo: "forte", texto: "5 vitórias seguidas" }], duo: ["Master Yi"] },
+      { nome: "Gancho#BR1", campeao: "Blitzcrank", rota: "utility", jogos: 20, com_campeao: 12, taxa: 48, sequencia: -1, elo: null, feiticos: F("Flash", "Incendiar"), marcas: [] }]
+  };
+})();
+let demoInicio = Date.now();
+function demoPartida() {
+  const lidos = Math.floor((Date.now() - demoInicio) / 700);
+  const ordem = [2, 7, 0, 1, 3, 4, 5, 6, 8, 9];
+  const marcar = (j, k) => ordem.indexOf(k) < lidos ? j : { nome: j.nome, eu: j.eu, campeao: j.campeao, rota: j.rota, feiticos: j.feiticos, carregando: true, marcas: [] };
+  return { tela: "esperando", fase: "GameStart", auto: true, aviso: null,
+    plano: ["Seu time escala melhor. Segurem o começo e lutem depois dos 25 minutos.", "Ponto fraco deles: Master Yi na selva (primeira vez de Master Yi nas últimas 20).", "Cuidado com Yasuo: mono Yasuo."],
+    fichas: { id: 1, aliados: DEMO_FICHAS.aliados.map((j, k) => marcar(j, k)), inimigos: DEMO_FICHAS.inimigos.map((j, k) => marcar(j, k + 5)) } };
+}
 const DEMO_API = {
-  estado: async () => Object.assign({}, DEMO, { fonte: demoCfg.fonte_build, auto: demoCfg.aceitar_automatico, atualizacao: { versao: "1.1.0", notas: "" } }),
+  estado: async () => location.hash === "#partida" ? demoPartida() : Object.assign({}, DEMO, { fonte: demoCfg.fonte_build, auto: demoCfg.aceitar_automatico, atualizacao: { versao: "1.1.0", notas: "" } }),
   obter_config: async () => demoCfg,
   definir_config: async (k, v) => { demoCfg[k] = v; return true; },
   campeoes: async () => ["Ahri", "Akali", "Annie", "Fizz", "Garen", "Katarina", "Syndra", "Talon", "Yasuo", "Zed"],
