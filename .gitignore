@@ -7,3 +7,11 @@ hydra.log
 backup/
 publicar/
 __pycache__/
+dist/
+build/
+*.spec
+atualizar_hydra.bat
+*.anterior
+*.novo
+versao_exe.txt
+_atualizacao/

@@ -36,12 +36,12 @@ Cada cabeça da hidra é uma decisão da seleção de campeões. No emblema, a c
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/draft.png" alt="Leitura do draft">
-      <h3>Leitura do draft</h3>
-      Dano físico contra mágico, controle de grupo, linha de frente, iniciação e mobilidade dos dois times, com alertas como "Inimigo com 81% de dano físico". Os dados vêm do perfil que o próprio cliente traz de cada campeão.
+      <img src="docs/draft.png" alt="Seleção de campeões em janela larga">
+      <h3>Seleção de campeões</h3>
+      Na seleção, o Hydra abre largo: seu time e os inimigos à esquerda, o campeão sugerido com a nota Hydra no centro e a build à direita. A nota junta o matchup, o seu histórico, o que falta no time e em que fase do jogo o campeão fica forte.
     </td>
     <td width="50%" valign="top">
-      <img src="docs/build.png" alt="Build dos monos e build adaptativa">
+      <img src="docs/build.png" alt="Campeão travado e build dos monos">
       <h3>Build dos monos e build adaptativa</h3>
       Cadastre os melhores monos de cada campeão e o Hydra calcula as runas, os itens e os feitiços que eles mais usam, a partir das partidas recentes deles. Se o inimigo for quase todo de um tipo de dano, entra um item de defesa como 3º item.
     </td>
@@ -63,12 +63,15 @@ Cada cabeça da hidra é uma decisão da seleção de campeões. No emblema, a c
 E mais:
 
 - **Aceitar partida sozinho**, com alguns segundos de espera para você poder recusar.
+- **Seleção automática**: deixe escolhido antes da fila com quem vai jogar e quem vai banir. Na sua vez, o Hydra marca o primeiro livre da lista e, se você quiser, confirma perto do fim do tempo.
+- **Runas "Hydra - Runas"**: a página entra no cliente sozinha. Sem runas na sua build, usa as recomendadas pelo próprio cliente.
+- **Atalho Ctrl+Tab** para mostrar e esconder o Hydra da seleção de campeões ao fim da partida.
 - **Seu histórico por matchup**: seu placar, KDA e farm por minuto contra cada campeão, preenchido também com as suas partidas antigas.
 - **Visual Hydra no cliente**: o Hydra escolhe, entre os ícones e skins que você tem, os mais vermelhos e coloca o status "🔴 Hydra" no chat. Um clique volta tudo como era.
 - **Encaixe no cliente**: a janela do Hydra gruda na lateral do cliente e acompanha quando ele se move.
 - **Atualização automática**: quando sai versão nova, o Hydra avisa e se atualiza sozinho, conferindo a assinatura do arquivo.
 
-<p align="center"><img src="docs/configuracoes.png" alt="Configurações do Hydra" width="320"></p>
+<p align="center"><img src="docs/configuracoes.png" alt="Configurações do Hydra" width="640"></p>
 
 ## Seguro por escolha
 
@@ -111,7 +114,7 @@ Configurações, histórico, monos e o registro de uso (`hydra.log`) ficam na pa
 
 ## Comunidade
 
-Dúvidas, bugs e sugestões: [servidor do Hydra no Discord](#) e as [issues](https://github.com/screamfly/hydra/issues) deste repositório. Ao relatar um erro, anexe o `hydra.log`.
+Dúvidas, bugs e sugestões: [servidor do Hydra no Discord](https://discord.gg/fNArWKVAxn) e as [issues](https://github.com/screamfly/hydra/issues) deste repositório. Ao relatar um erro, anexe o `hydra.log`.
 
 ## Para quem desenvolve
 

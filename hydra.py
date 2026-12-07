@@ -39,14 +39,21 @@ except ImportError:
     input("Enter para sair...")
     sys.exit(1)
 
-VERSAO = "1.0.0"
+VERSAO = "1.1.2"
 # Repositório no GitHub de onde vêm as atualizações, no formato "usuario/repositorio".
 # Também dá para definir em config.json, na chave "repositorio".
 REPOSITORIO = "screamfly/hydra"
 
-PASTA = os.path.dirname(os.path.abspath(__file__))
+# Rodando como Hydra.exe (PyInstaller): os dados ficam ao lado do .exe e a tela vem
+# de dentro dele. Rodando como hydra.py: tudo na pasta do arquivo.
+EXE = getattr(sys, "frozen", False)
+PASTA = os.path.dirname(sys.executable) if EXE else os.path.dirname(os.path.abspath(__file__))
+RECURSOS = getattr(sys, "_MEIPASS", PASTA)
 ARQ_MATCHUPS = os.path.join(PASTA, "meus_matchups.json")
-ARQ_INTERFACE = os.path.join(PASTA, "interface.html")
+ARQ_INTERFACE = os.path.join(RECURSOS, "interface.html")
+if not os.path.exists(ARQ_MATCHUPS) and os.path.exists(os.path.join(RECURSOS, "meus_matchups.json")):
+    import shutil as _shutil   # primeira vez: copia o exemplo para a pasta do usuário
+    _shutil.copy(os.path.join(RECURSOS, "meus_matchups.json"), ARQ_MATCHUPS)
 ARQ_CONFIG = os.path.join(PASTA, "config.json")
 ARQ_HISTORICO = os.path.join(PASTA, "historico.json")
 ARQ_MONOS = os.path.join(PASTA, "monos.json")
@@ -68,15 +75,35 @@ CONFIG_PADRAO = {
     "build_adaptativa": True,
     # Janela do Hydra grudada na lateral do cliente do LoL
     "encaixar": True,
+    # Mostra "Jogando Hydra" no seu perfil do Discord (precisa do Discord aberto no PC)
+    "status_discord": True,
     # Visual Hydra (ícone, fundo e status) e o que você usava antes
     "visual_ativo": False,
     "visual_original": None,
+    # Seleção automática: marca o ban e o pick sugeridos e, se ligado,
+    # confirma quando faltam "confirmar_com" segundos (dá tempo de você trocar)
+    "auto_banir": False,
+    "auto_escolher": False,
+    "auto_confirmar": False,
+    "confirmar_com": 8,
+    # Seus campeões escolhidos antes da seleção, em ordem: se o 1º sumir, vai o 2º...
+    "auto_pick_lista": [],
+    "auto_ban_lista": [],
+    # Se nenhum da sua lista estiver livre, usa a sugestão do Hydra
+    "auto_usar_sugestao": True,
+    # Atalho que mostra/esconde o Hydra da seleção de campeões ao fim da partida
+    "atalho_ligado": True,
+    "atalho_partida": "Ctrl+Tab",
     "historico_importado": False,
+    "boas_vindas_feitas": False,
 }
 
 # Chaves que a tela pode mudar pelo painel de configurações
 CONFIG_EDITAVEL = {"aceitar_automatico", "importar_runas", "importar_itens",
-                   "atraso_segundos", "fonte_build", "build_adaptativa", "encaixar"}
+                   "atraso_segundos", "fonte_build", "build_adaptativa", "encaixar",
+                   "status_discord", "atalho_ligado", "atalho_partida",
+                   "auto_banir", "auto_escolher", "auto_confirmar", "confirmar_com",
+                   "auto_pick_lista", "auto_ban_lista", "auto_usar_sugestao"}
 
 
 def ler_json(caminho, padrao):
@@ -506,6 +533,23 @@ def analisar(sessao, cliente, mu):
 # ---------------------------------------------------------------- importar para o cliente
 
 NOME_PAGINA = "Hydra"
+NOME_PAGINA_RUNAS = "Hydra - Runas"
+POSICAO_RECOMENDADA = {"top": "TOP", "jungle": "JUNGLE", "middle": "MIDDLE", "bottom": "BOTTOM", "utility": "UTILITY"}
+
+
+def runas_recomendadas(cliente, cid, rota):
+    """A página que o próprio cliente recomenda para o campeão na rota
+    (a mesma do botão de runas recomendadas da seleção)."""
+    if not cid:
+        return None
+    for pos in (POSICAO_RECOMENDADA.get(rota or "", "NONE"), "NONE"):
+        r = cliente.get(f"/lol-perks/v1/recommended-pages/champion/{cid}/position/{pos}/map/11")
+        for pg in r if isinstance(r, list) else []:
+            perks = [x.get("id") if isinstance(x, dict) else x for x in pg.get("perks") or []]
+            if len(perks) >= 9 and pg.get("primaryPerkStyleId") and pg.get("secondaryPerkStyleId"):
+                return {"primaryStyleId": pg["primaryPerkStyleId"], "subStyleId": pg["secondaryPerkStyleId"],
+                        "selectedPerkIds": perks[:9], "current": True}
+    return None
 # Nomes que o programa já usou: páginas/conjuntos com eles também são substituídos
 NOMES_ANTIGOS = ("Hydra", "LoL " + "Helper")
 
@@ -586,9 +630,12 @@ def montar_pagina_runas(cliente, nomes):
     return pagina, faltando
 
 
-def importar_runas(cliente, titulo, nomes):
-    """Cria (ou recria) a página "Hydra" e deixa ela ativa."""
-    pagina, faltando = montar_pagina_runas(cliente, nomes)
+def importar_runas(cliente, titulo, nomes, pagina_pronta=None):
+    """Cria (ou recria) a página "Hydra - Runas" e deixa ela ativa."""
+    if pagina_pronta:
+        pagina, faltando = dict(pagina_pronta), []
+    else:
+        pagina, faltando = montar_pagina_runas(cliente, nomes)
     if not pagina:
         return False, "Não consegui ler as runas do cliente"
     for p in cliente.get("/lol-perks/v1/pages") or []:
@@ -728,10 +775,32 @@ def achar_puuid(cliente, riot_id):
 
 
 def partidas_do_jogador(cliente, puuid, quantas=20):
-    r = cliente.get(f"/lol-match-history/v1/products/lol/{puuid}/matches"
-                    f"?begIndex=0&endIndex={quantas}") or {}
-    jogos = (r.get("games") or {}).get("games") or []
+    """Partidas de Summoner's Rift do jogador, lidas de 20 em 20 (o cliente entrega em páginas)."""
+    jogos, vistos, ini = [], set(), 0
+    while ini < quantas:
+        fim = min(ini + 20, quantas)
+        r = cliente.get(f"/lol-match-history/v1/products/lol/{puuid}/matches"
+                        f"?begIndex={ini}&endIndex={fim}") or {}
+        lote = (r.get("games") or {}).get("games") or []
+        novos = [j for j in lote if j.get("gameId") not in vistos]
+        if not novos:
+            break
+        for j in novos:
+            vistos.add(j.get("gameId"))
+        jogos += novos
+        if len(lote) < fim - ini:
+            break
+        ini = fim
     return [j for j in jogos if j.get("gameMode") == "CLASSIC"]
+
+
+def venceu(jogo, p):
+    """Vitória do participante: o resumo de outros jogadores às vezes não traz stats.win."""
+    st = p.get("stats") or {}
+    if "win" in st:
+        return bool(st["win"])
+    t = next((t for t in jogo.get("teams") or [] if t.get("teamId") == p.get("teamId")), None)
+    return bool(t) and t.get("win") in ("Win", True)
 
 
 def participante_do(jogo, puuid):
@@ -765,16 +834,24 @@ def calcular_build_monos(cliente, campeao, jogadores, progresso=None):
         if not puuid:
             continue
         nomes_ok.append(rid)
-        for jogo in partidas_do_jogador(cliente, puuid):
-            p = participante_do(jogo, puuid)
-            if p and p.get("championId") == cid:
-                jogos_campeao.append(p)
-        time.sleep(0.15)
+        recentes = partidas_do_jogador(cliente, puuid, 100)
+        com_ele = [j for j in recentes if (participante_do(j, puuid) or {}).get("championId") == cid][:40]
+        registrar(f"Monos: {rid} tem {len(recentes)} partidas recentes, {len(com_ele)} de {campeao}")
+        for n, jogo in enumerate(com_ele):
+            if progresso:
+                progresso(f"{campeao}: lendo {rid} ({n + 1}/{len(com_ele)})", i, len(jogadores))
+            # a partida completa traz itens, runas e o resultado certos
+            completo = cliente.get(f"/lol-match-history/v1/games/{jogo.get('gameId')}") or jogo
+            p = participante_do(completo, puuid) or participante_do(jogo, puuid)
+            if p:
+                jogos_campeao.append((completo, p))
+            time.sleep(0.08)
     if not jogos_campeao:
         return {"jogos": 0, "jogadores": nomes_ok}
 
+    vitorias = sum(1 for j, p in jogos_campeao if venceu(j, p))
+    jogos_campeao = [p for _, p in jogos_campeao]
     st = [p.get("stats") or {} for p in jogos_campeao]
-    vitorias = sum(1 for s in st if s.get("win"))
     # runas: a página inteira mais repetida
     paginas = [(s.get("perkPrimaryStyle"), s.get("perkSubStyle"),
                 tuple(s.get(f"perk{k}") for k in range(6)),
@@ -789,8 +866,8 @@ def calcular_build_monos(cliente, campeao, jogadores, progresso=None):
             if it and cliente.item_completo(it):
                 cont[it] = cont.get(it, 0) + 1
     itens = sorted(cont, key=cont.get, reverse=True)[:6]
-    feiticos = mais_comum([tuple(sorted((p.get("spell1Id"), p.get("spell2Id"))))
-                           for p in jogos_campeao])
+    feiticos = mais_comum([tuple(sorted(x for x in (p.get("spell1Id"), p.get("spell2Id")) if x))
+                           for p in jogos_campeao if p.get("spell1Id") or p.get("spell2Id")])
     runas = []
     if pagina:
         runas = [x for x in pagina[2] if x] + [x for x in pagina[3] if x]
@@ -1061,7 +1138,7 @@ def ficha_jogador(cliente, jog, meus_jogos_ids):
         p = participante_do(j, puuid)
         if p:
             meus.append((j, p))
-    vit = [bool((p.get("stats") or {}).get("win")) for _, p in meus]
+    vit = [venceu(j, p) for j, p in meus]
     seq = 0
     for v in vit:
         if seq == 0:
@@ -1084,7 +1161,7 @@ def ficha_jogador(cliente, jog, meus_jogos_ids):
         "taxa": round(100 * sum(vit) / len(vit)) if vit else None,
         "sequencia": seq,
         "com_campeao": len(com_campeao),
-        "vit_campeao": sum(1 for _, p in com_campeao if (p.get("stats") or {}).get("win")),
+        "vit_campeao": sum(1 for j, p in com_campeao if venceu(j, p)),
         "rota_principal": principal, "rota": rota_agora,
         "ids_jogos": [j.get("gameId") for j, _ in meus],
     }
@@ -1411,8 +1488,23 @@ class Encaixe:
         self.u32.GetWindowRect(h, self.ct.byref(r))
         return r.left, r.top, r.right, r.bottom
 
+    pausado = False
+
+    def centro_cliente(self, larg, alt):
+        """Posição (em pixels da janela) para centralizar sobre o cliente do LoL."""
+        if not self.u32:
+            return None
+        h = self._janela_cliente()
+        if not h or self.u32.IsIconic(h):
+            return None
+        l, t, r, b = self._retangulo(h)
+        esc = self.escala or 1.0
+        x = l + (r - l - larg * esc) / 2
+        y = t + (b - t - alt * esc) / 2
+        return int(max(0, x) / esc), int(max(0, y) / esc)
+
     def passo(self):
-        if not (self.ligado and self.u32 and self.janela):
+        if not (self.ligado and self.u32 and self.janela) or self.pausado:
             return
         h = self._janela_cliente()
         if not h or not self.u32.IsWindowVisible(h) or self.u32.IsIconic(h):
@@ -1451,6 +1543,107 @@ class Encaixe:
             time.sleep(0.4)
 
 
+# ---------------------------------------------------------------- atalho durante a partida
+
+TECLAS_ESPECIAIS = {"TAB": 0x09, "ESPACO": 0x20, "SPACE": 0x20, "INSERT": 0x2D, "HOME": 0x24, "END": 0x23,
+                    "PAGEUP": 0x21, "PAGEDOWN": 0x22, "`": 0xC0, "'": 0xDE}
+MODIFICADORES = {"ALT": 0x1, "CTRL": 0x2, "SHIFT": 0x4}
+
+
+def ler_atalho(texto):
+    """'Ctrl+Tab' -> (modificadores, tecla). None se não der para usar."""
+    partes = [x.strip().upper() for x in str(texto or "").split("+") if x.strip()]
+    if not partes:
+        return None
+    mods = 0
+    for m in partes[:-1]:
+        if m not in MODIFICADORES:
+            return None
+        mods |= MODIFICADORES[m]
+    tecla = partes[-1]
+    if tecla in TECLAS_ESPECIAIS:
+        vk = TECLAS_ESPECIAIS[tecla]
+    elif len(tecla) == 1 and tecla.isalnum():
+        vk = ord(tecla)
+    elif tecla.startswith("F") and tecla[1:].isdigit() and 1 <= int(tecla[1:]) <= 12:
+        vk = 0x6F + int(tecla[1:])
+    else:
+        return None
+    if not mods and not tecla.startswith("F"):
+        return None          # tecla sozinha atrapalharia o jogo
+    return mods, vk
+
+
+class Atalho:
+    """Tecla de atalho do Windows (RegisterHotKey). Não lê nem mexe no jogo:
+    o Windows só avisa o Hydra quando a combinação é apertada."""
+
+    WM_HOTKEY, WM_LIGAR, WM_DESLIGAR = 0x0312, 0x8001, 0x8002
+
+    def __init__(self, ao_apertar):
+        self.ao_apertar = ao_apertar
+        self.ativo = None        # texto do atalho registrado agora
+        self.pedido = None
+        self.falhou = None       # texto do atalho que o Windows recusou
+        self.tid = None
+        self.pronto = threading.Event()
+
+    def iniciar(self):
+        threading.Thread(target=self._rodar, daemon=True).start()
+        self.pronto.wait(3)
+
+    def _rodar(self):
+        import ctypes
+        from ctypes import wintypes
+        u32, k32 = ctypes.windll.user32, ctypes.windll.kernel32
+        msg = wintypes.MSG()
+        self.tid = k32.GetCurrentThreadId()
+        u32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)   # cria a fila de mensagens desta thread
+        self.pronto.set()
+        while u32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            if msg.message == self.WM_HOTKEY:
+                try:
+                    self.ao_apertar()
+                except Exception as e:
+                    registrar(f"Atalho: {e}")
+            elif msg.message == self.WM_LIGAR and self.pedido:
+                u32.UnregisterHotKey(None, 1)
+                texto, (mods, vk) = self.pedido
+                if u32.RegisterHotKey(None, 1, mods | 0x4000, vk):     # 0x4000 = não repetir segurando
+                    self.ativo, self.falhou = texto, None
+                    registrar(f"Atalho {texto} ligado")
+                else:
+                    self.ativo, self.falhou = None, texto
+                    registrar(f"Atalho {texto} recusado pelo Windows (outro programa usa)")
+            elif msg.message == self.WM_DESLIGAR:
+                u32.UnregisterHotKey(None, 1)
+                self.ativo = None
+
+    def _enviar(self, m):
+        if self.tid:
+            import ctypes
+            ctypes.windll.user32.PostThreadMessageW(self.tid, m, 0, 0)
+
+    def ligar(self, texto):
+        if texto == self.ativo or texto == self.falhou:
+            return
+        teclas = ler_atalho(texto)
+        if not teclas:
+            return
+        self.pedido = (texto, teclas)
+        self._enviar(self.WM_LIGAR)
+
+    def desligar(self):
+        self.falhou = None
+        if self.ativo:
+            self._enviar(self.WM_DESLIGAR)
+            self.ativo = None
+
+
+# fases do cliente em que o atalho fica ligado
+FASES_ATALHO = {"ChampSelect", "GameStart", "InProgress", "Reconnect", "WaitingForStats", "PreEndOfGame"}
+
+
 # ---------------------------------------------------------------- atualização automática
 
 # Arquivos que a atualização pode trocar. Os seus dados (config, histórico,
@@ -1475,11 +1668,12 @@ def buscar_versao_nova(repositorio):
     if versao_tupla(nova) <= versao_tupla(VERSAO):
         return None
     arquivos = {a.get("name"): a.get("browser_download_url") for a in rel.get("assets", [])}
-    if "hydra.zip" not in arquivos or "hydra.zip.sha256" not in arquivos:
-        registrar(f"Versão {nova} sem hydra.zip e hydra.zip.sha256: ignorada")
+    pacote = "Hydra-windows.zip" if EXE else "hydra.zip"
+    if pacote not in arquivos or f"{pacote}.sha256" not in arquivos:
+        registrar(f"Versão {nova} sem {pacote} e {pacote}.sha256: ignorada")
         return None
     return {"versao": nova.lstrip("v"), "notas": (rel.get("body") or "")[:600],
-            "zip": arquivos["hydra.zip"], "sha": arquivos["hydra.zip.sha256"]}
+            "zip": arquivos[pacote], "sha": arquivos[f"{pacote}.sha256"]}
 
 
 def baixar(url, limite=30 * 1024 * 1024):
@@ -1500,11 +1694,39 @@ def instalar_atualizacao(info, progresso):
     import shutil
     import zipfile
     progresso("Baixando a atualização", 0, 3)
-    dados = baixar(info["zip"])
+    dados = baixar(info["zip"], 200 * 1024 * 1024 if EXE else 30 * 1024 * 1024)
     esperado = baixar(info["sha"], 1024).decode("utf-8", "replace").split()[0].strip().lower()
     progresso("Conferindo o arquivo", 1, 3)
     if hashlib.sha256(dados).hexdigest() != esperado:
         raise RuntimeError("A atualização não bateu com a assinatura (SHA-256). Nada foi trocado.")
+    if EXE:
+        progresso("Instalando", 2, 3)
+        # a versão nova vem numa pasta "Hydra/" dentro do zip; ela é extraída ao lado
+        # e copiada por cima quando o Hydra fechar (os arquivos abertos não podem ser trocados)
+        destino = os.path.join(PASTA, "_atualizacao")
+        shutil.rmtree(destino, ignore_errors=True)
+        with zipfile.ZipFile(io.BytesIO(dados)) as z:
+            for nome in z.namelist():
+                partes = nome.replace("\\", "/").split("/")
+                if nome.startswith(("/", "\\")) or ".." in partes or ":" in nome:
+                    raise RuntimeError("Arquivo de atualização inválido. Nada foi trocado.")
+            z.extractall(destino)
+        origem = os.path.join(destino, "Hydra") if os.path.isdir(os.path.join(destino, "Hydra")) else destino
+        if not os.path.exists(os.path.join(origem, "Hydra.exe")):
+            shutil.rmtree(destino, ignore_errors=True)
+            raise RuntimeError("A atualização veio sem o Hydra.exe. Nada foi trocado.")
+        script = os.path.join(PASTA, "atualizar_hydra.bat")
+        exe = os.path.join(PASTA, "Hydra.exe")
+        with open(script, "w", encoding="mbcs" if sys.platform == "win32" else "utf-8") as f:
+            f.write("@echo off\r\n"
+                    ":espera\r\n"
+                    f'tasklist /fi "PID eq {os.getpid()}" | find "{os.getpid()}" >nul && (ping -n 2 127.0.0.1 >nul & goto espera)\r\n'
+                    f'robocopy "{origem}" "{PASTA}" /E /R:3 /W:1 /NFL /NDL /NJH /NJS >nul\r\n'
+                    f'rmdir /s /q "{destino}"\r\n'
+                    f'start "" "{exe}"\r\n'
+                    'del "%~f0"\r\n')
+        registrar(f"Atualizado de {VERSAO} para {info['versao']} (pasta)")
+        return script
     with zipfile.ZipFile(io.BytesIO(dados)) as z:
         novos = {}
         for nome in z.namelist():
@@ -1528,6 +1750,103 @@ def instalar_atualizacao(info, progresso):
     registrar(f"Atualizado de {VERSAO} para {info['versao']} (backup em {pasta_backup})")
 
 
+# ---------------------------------------------------------------- "Jogando Hydra" no Discord
+
+# Aplicativo do Hydra no Portal de Desenvolvedores do Discord (o mesmo do bot).
+# As imagens rp_hydra, rp_ban, rp_pick e rp_build ficam em Rich Presence > Art Assets.
+DISCORD_APP_ID = "1579235881091596552"
+LINK_HYDRA = "https://github.com/screamfly/hydra"
+LINK_DISCORD = "https://discord.gg/fNArWKVAxn"
+
+
+class StatusDiscord:
+    """Fala com o Discord aberto no PC pelo canal local dele (named pipe), sem bibliotecas."""
+
+    def __init__(self):
+        self.pipe = None
+        self.ultimo = None
+
+    def _enviar(self, op, dados):
+        import struct
+        corpo = json.dumps(dados).encode("utf-8")
+        self.pipe.write(struct.pack("<II", op, len(corpo)) + corpo)
+        self.pipe.flush()
+        cab = self.pipe.read(8)
+        if len(cab) < 8:
+            raise OSError("Discord fechou a conexão")
+        _, tam = struct.unpack("<II", cab)
+        return json.loads(self.pipe.read(tam).decode("utf-8") or "{}")
+
+    def conectar(self):
+        if self.pipe:
+            return True
+        if sys.platform != "win32":
+            return False
+        for i in range(10):
+            try:
+                self.pipe = open(rf"\\?\pipe\discord-ipc-{i}", "r+b", buffering=0)
+                resp = self._enviar(0, {"v": 1, "client_id": DISCORD_APP_ID})
+                if resp.get("evt") == "READY":
+                    registrar("Discord: status conectado")
+                    return True
+                self.fechar()
+            except OSError:
+                self.fechar()
+        return False
+
+    def fechar(self):
+        try:
+            if self.pipe:
+                self.pipe.close()
+        except OSError:
+            pass
+        self.pipe = None
+        self.ultimo = None
+
+    def definir(self, atividade):
+        if atividade == self.ultimo:
+            return
+        if not self.conectar():
+            return
+        try:
+            self._enviar(1, {"cmd": "SET_ACTIVITY", "nonce": str(uuid.uuid4()),
+                             "args": {"pid": os.getpid(), "activity": atividade}})
+            self.ultimo = atividade
+        except OSError:
+            self.fechar()
+
+
+def atividade_discord(d, elo_txt, inicio):
+    """Monta o que aparece no perfil do Discord a partir do estado do Hydra."""
+    base = {"assets": {"large_image": "rp_hydra", "large_text": "Hydra · ban, pick e build"},
+            "buttons": [{"label": "Conhecer o Hydra", "url": LINK_HYDRA},
+                        {"label": "Entrar no Discord", "url": LINK_DISCORD}]}
+    tela, fase = d.get("tela"), d.get("fase")
+    if tela == "fechado":
+        return None
+    if tela == "selecao":
+        rota = {"top": "Top", "jungle": "Selva", "middle": "Mid", "bottom": "Atirador",
+                "utility": "Suporte"}.get(d.get("rota"), "")
+        if not (d.get("ban") or {}).get("feito") and not d.get("travado"):
+            pequena, texto = "rp_ban", "Banindo"
+        elif not d.get("travado"):
+            pequena, texto = "rp_pick", "Escolhendo o pick"
+        else:
+            pequena, texto = "rp_build", "Build pronta"
+        base.update(details=f"Seleção de campeões · {texto}",
+                    state=" · ".join(x for x in (d.get("eu"), rota) if x) or "Draft")
+        base["assets"].update(small_image=pequena, small_text=texto)
+        return base
+    if fase in ("InProgress", "GameStart"):
+        base.update(details="Em partida", state=elo_txt or "League of Legends", timestamps={"start": inicio})
+        return base
+    if fase in ("Matchmaking", "ReadyCheck"):
+        base.update(details="Na fila", state=elo_txt or "Procurando partida", timestamps={"start": inicio})
+        return base
+    base.update(details="No lobby", state=elo_txt or "Pronto para o draft")
+    return base
+
+
 # ---------------------------------------------------------------- ponte com a tela
 
 class Api:
@@ -1535,6 +1854,14 @@ class Api:
     Atributos com _ ficam escondidos da página."""
 
     def __init__(self):
+        self._trava_estado = threading.Lock()
+        self._ultimo_estado = 0.0
+        self._auto_feito = set()
+        self._auto_disponiveis = None
+        self._janela_cfg = None
+        self._config_pendente = None
+        self._oculta = False
+        self._atalho = None
         self._cliente = ClienteLoL()
         self._mu = Matchups()
         self._imagens = {}
@@ -1558,6 +1885,11 @@ class Api:
         self._tentativas_mortes = 0
         self._encaixe = None
         self._atualizacao = None     # versão nova encontrada no GitHub
+        self._discord = StatusDiscord()
+        self._rp = None              # o que mostrar no Discord
+        self._rp_fase, self._rp_inicio = None, int(time.time())
+        self._meu_elo = None
+        threading.Thread(target=self._laco_discord, daemon=True).start()
         threading.Thread(target=self._checar_atualizacao, daemon=True).start()
         if self._hist.partidas:      # mostra a última partida já ao abrir
             self._ultima = dict(self._hist.partidas[-1])
@@ -1639,7 +1971,15 @@ class Api:
         return info
 
     def estado(self):
-        d = self._estado()
+        if self._trava_estado.acquire(timeout=6):
+            try:
+                d = self._estado()
+                self._ultimo_estado = time.monotonic()
+            finally:
+                self._trava_estado.release()
+        else:          # a outra thread está presa falando com o cliente: não trava a tela
+            registrar("estado: esperando o cliente responder")
+            d = {"tela": "esperando", "fase": "None", "aviso": None, "auto": self._cfg.get("aceitar_automatico")}
         if self._cliente.cred and not self._tarefa:
             if not self._cfg.get("historico_importado"):
                 self.importar_historico()
@@ -1652,7 +1992,174 @@ class Api:
             d["atualizacao"] = {k: self._atualizacao[k] for k in ("versao", "notas")}
         d["tarefa"] = self._tarefa
         d["fonte"] = self._cfg.get("fonte_build", "minha")
+        self._preparar_status(d)
         return d
+
+    # ---- "Jogando Hydra" no Discord
+
+    def _preparar_status(self, d):
+        fase = d.get("fase") or d.get("tela")
+        if fase != self._rp_fase:
+            self._rp_fase, self._rp_inicio = fase, int(time.time())
+        if self._meu_elo is None and self._cliente.cred:
+            try:
+                eu = self._cliente.get("/lol-summoner/v1/current-summoner") or {}
+                e = elo(self._cliente, eu.get("puuid")) if eu.get("puuid") else None
+                self._meu_elo = e["texto"] if e else ""
+            except Exception:
+                self._meu_elo = ""
+        if d.get("tela") == "fechado":
+            self._meu_elo = None
+        self._rp = atividade_discord(d, self._meu_elo, self._rp_inicio)
+
+    def alternar_janela(self):
+        """Mostra ou esconde a janela (chamado pelo atalho).
+        Em tela cheia, nenhuma janela consegue ficar por cima do jogo sem entrar no
+        processo dele (o que o Vanguard bloqueia). Então o Hydra faz como o Alt+Tab:
+        vem para a frente, e ao esconder devolve o foco para o jogo."""
+        j = self._janela
+        if not j:
+            return
+        u32 = None
+        try:
+            import ctypes
+            u32 = ctypes.windll.user32
+        except Exception:
+            pass
+        jogo = None
+        if u32:
+            jogo = u32.FindWindowW("RiotWindowClass", None) or u32.FindWindowW(None, "League of Legends (TM) Client")
+        if self._oculta:
+            if u32 and jogo and u32.GetForegroundWindow() == jogo:
+                self._voltar_para = jogo
+            j.show()
+            self._oculta = False
+            try:
+                j.on_top = True
+            except Exception:
+                pass
+            if u32:
+                eu = u32.FindWindowW(None, "Hydra")
+                if eu:
+                    u32.ShowWindow(eu, 9)            # SW_RESTORE
+                    u32.SetForegroundWindow(eu)      # o atalho dá ao Hydra o direito de vir para a frente
+        else:
+            j.hide()
+            self._oculta = True
+            volta = getattr(self, "_voltar_para", None)
+            if u32 and volta and u32.IsWindow(volta):
+                u32.ShowWindow(volta, 9)
+                u32.SetForegroundWindow(volta)        # devolve o jogo
+            self._voltar_para = None
+
+    def _laco_atalho(self):
+        """Liga o atalho só da seleção de campeões ao fim da partida, para não roubar
+        a combinação de outros programas (Ctrl+Tab do navegador, por exemplo)."""
+        while True:
+            try:
+                fase = None
+                if self._cliente.cred and self._cliente.conectado():
+                    fase = self._cliente.get("/lol-gameflow/v1/gameflow-phase")
+                quer = bool(self._cfg.get("atalho_ligado", True)) and fase in FASES_ATALHO
+                if quer:
+                    self._atalho.ligar(self._cfg.get("atalho_partida") or "Ctrl+Tab")
+                else:
+                    self._atalho.desligar()
+                    if self._oculta and self._janela:     # acabou a partida: a janela volta
+                        self._janela.show()
+                        self._oculta = False
+            except Exception as e:
+                registrar(f"Atalho: {e}")
+            time.sleep(2)
+
+    # ---- janela de configurações (larga, com a lista de seções à esquerda)
+
+    def abrir_configuracoes(self, secao=None, campeao=None):
+        if self._janela_cfg:
+            try:
+                self._janela_cfg.show()
+                self._janela_cfg.evaluate_js(f"irParaSecao({json.dumps(secao)}, {json.dumps(campeao)})")
+            except Exception:
+                pass
+            return True
+        self._config_pendente = {"modo": "config", "secao": secao, "campeao": campeao}
+        j = webview.create_window("Hydra · Configurações", ARQ_INTERFACE, js_api=self,
+                                  width=900, height=620, min_size=(760, 500), on_top=True,
+                                  frameless=True, easy_drag=False, background_color="#0c0809")
+        self._janela_cfg = j
+
+        def carregou():
+            try:
+                j.evaluate_js("window.__MODO_CONFIG = true; if (window.entrarModoConfig) entrarModoConfig();")
+            except Exception:
+                pass
+
+        def fechou():
+            self._janela_cfg = None
+        j.events.loaded += carregou
+        j.events.closed += fechou
+        return True
+
+    def quem_sou(self):
+        """A página pergunta se é a janela principal ou a de configurações."""
+        if self._config_pendente:
+            r, self._config_pendente = self._config_pendente, None
+            return r
+        return {"modo": "principal"}
+
+    def fechar_configuracoes(self):
+        if self._janela_cfg:
+            try:
+                self._janela_cfg.destroy()
+            except Exception:
+                pass
+            self._janela_cfg = None
+
+    TAMANHO_LARGO = (1180, 680)
+
+    def modo_janela(self, modo):
+        """Seleção de campeões: janela deitada (larga). Fora dela: a janela fina ao lado do cliente."""
+        j = self._janela
+        if not j or modo == getattr(self, "_modo", "fino"):
+            return
+        self._modo = modo
+        enc = getattr(self, "_encaixe", None)
+        try:
+            if modo == "largo":
+                if enc:
+                    enc.pausado = True
+                larg, alt = self.TAMANHO_LARGO
+                j.resize(larg, alt)
+                pos = getattr(self, "_pos_largo", None) or (enc.centro_cliente(larg, alt) if enc else None)
+                if pos:
+                    j.move(*pos)
+            else:
+                try:
+                    self._pos_largo = (j.x, j.y)      # volta no mesmo lugar na próxima seleção
+                except Exception:
+                    pass
+                j.resize(400, 760)
+                if enc:
+                    enc.pausado = False
+                    enc.ultimo = None
+        except Exception as e:
+            registrar(f"Modo da janela: {e}")
+
+    def info_atalho(self):
+        a = self._atalho
+        return {"ativo": a.ativo if a else None, "falhou": a.falhou if a else None,
+                "disponivel": a is not None}
+
+    def _laco_discord(self):
+        while True:
+            try:
+                if self._cfg.get("status_discord", True):
+                    self._discord.definir(self._rp)
+                elif self._discord.ultimo is not None:
+                    self._discord.definir(None)
+            except Exception as e:
+                registrar(f"Discord: {e}")
+            time.sleep(15)      # o Discord só aceita trocar o status de tempos em tempos
 
     def _estado(self):
         self._mu.recarregar()
@@ -1685,6 +2192,12 @@ class Api:
             alvo = d["build"]["campeao"] if d.get("build") else None
             d["build_monos"] = self._build_monos(alvo)
             self._ler_draft(d)
+            try:
+                self._automatizar(sessao, d)
+            except ConnectionError:
+                raise
+            except Exception as e:
+                registrar(f"Seleção automática: {type(e).__name__}: {e}")
             self._importar(d)
             d["historico"] = self._historico_selecao(d)
             d = self._com_icones(d)
@@ -1740,27 +2253,10 @@ class Api:
         d["draft"] = {"meu": meu, "ini": ini, "alertas": alertas_draft(meu, ini),
                       "precisa": [TEXTO_NECESSIDADE[n] for n in nec]}
 
-        # picks: o que bate com o que falta no time sobe na lista
-        if not d["travado"] and nec:
-            fora = {normalizar(x) for x in d["banidos"]} | \
-                   {normalizar(t["nome"]) for t in d["time"] if t["nome"] and not t["eu"]} | \
-                   {normalizar(i["nome"]) for i in d["inimigos"] if i["nome"]}
-            candidatos = [p["nome"] for p in d["picks"]] + \
-                         [x for x in self._mu.pool(d["rota"]) if normalizar(x) not in fora]
-            vistos, novos = set(), []
-            for nome in candidatos:
-                if normalizar(nome) in vistos:
-                    continue
-                vistos.add(normalizar(nome))
-                pf = perfil(nome)
-                bate = [n for n in nec if pf and atende(pf, n)]
-                antigo = next((p for p in d["picks"] if normalizar(p["nome"]) == normalizar(nome)), None)
-                motivo = antigo["motivo"] if antigo else "Do seu pool"
-                if bate:
-                    motivo += " e traz " + " e ".join(TEXTO_NECESSIDADE[n] for n in bate)
-                novos.append((len(bate) + (2 if antigo and antigo["motivo"] != "Do seu pool" else 0),
-                              {"nome": nome, "motivo": motivo}))
-            d["picks"] = [p for _, p in sorted(novos, key=lambda x: -x[0])][:4]
+        # picks: nota de 0 a 10 juntando matchup, seu histórico, o que falta no time
+        # e em que fase do jogo o campeão fica forte
+        if not d["travado"]:
+            d["picks"] = self._ranquear_picks(d, perfil, nec, ler_comp(meus_sem_mim), ini)
 
         # build adaptada ao time inimigo
         d["ajustes"] = []
@@ -1801,10 +2297,16 @@ class Api:
         b = dict(b, runas=runas, itens=itens)
         msgs, tudo_ok = [], True
         try:
-            if self._cfg.get("importar_runas") and b["runas"]:
-                ok, m = importar_runas(self._cliente, titulo, b["runas"])
-                msgs.append(m)
-                tudo_ok &= ok
+            if self._cfg.get("importar_runas"):
+                pronta = None
+                if not b["runas"]:      # sem runas na sua build: usa as recomendadas pelo cliente
+                    pronta = runas_recomendadas(self._cliente, self._cliente.id_campeao(b["campeao"]), d.get("rota"))
+                if b["runas"] or pronta:
+                    ok, m = importar_runas(self._cliente, NOME_PAGINA_RUNAS, b["runas"], pronta)
+                    if pronta and ok:
+                        m = "Runas recomendadas importadas"
+                    msgs.append(m)
+                    tudo_ok &= ok
             if self._cfg.get("importar_itens") and b["itens"]:
                 ok, m = importar_itens(self._cliente, titulo, b["campeao"], b["itens"])
                 msgs.append(m)
@@ -1821,6 +2323,192 @@ class Api:
                          "Runas e itens no cliente" if tudo_ok else msgs[0])
 
     # ---- histórico
+
+    def _automatizar(self, sessao, d):
+        """Marca (e, se ligado, confirma) o ban e o pick sugeridos.
+        Nunca troca um campeão que você mesmo marcou."""
+        cfg, c = self._cfg, self._cliente
+        if not (cfg.get("auto_banir") or cfg.get("auto_escolher")):
+            return
+        meu = sessao.get("localPlayerCellId")
+        timer = sessao.get("timer") or {}
+        resta = (timer.get("adjustedTimeLeftInPhase") or 0) / 1000
+        if self._auto_disponiveis is None or self._auto_disponiveis[0] != sessao.get("gameId"):
+            self._auto_feito = set()
+            self._auto_disponiveis = (sessao.get("gameId"),
+                                      set(c.get("/lol-champ-select/v1/pickable-champion-ids") or []),
+                                      set(c.get("/lol-champ-select/v1/bannable-champion-ids") or []))
+        _, pegaveis, banivies = self._auto_disponiveis
+        # o que já não dá para pegar ou banir
+        fora = set()
+        for grupo in sessao.get("actions") or []:
+            for x in grupo:
+                if x.get("type") == "ban" and x.get("completed") and x.get("championId"):
+                    fora.add(x["championId"])
+        mostrando_aliados = set()
+        for p in sessao.get("myTeam") or []:
+            if p.get("cellId") != meu:
+                for k in ("championId", "championPickIntent"):
+                    if p.get(k):
+                        mostrando_aliados.add(p[k])
+        for p in sessao.get("theirTeam") or []:
+            if p.get("championId"):
+                fora.add(p["championId"])
+
+        def da_lista(lista, validos, tambem_fora):
+            for nome in lista or []:
+                cid = c.id_campeao(nome)
+                if cid and cid not in fora and cid not in tambem_fora and (not validos or cid in validos):
+                    return nome
+            return None
+
+        # fase de planejamento: já deixa o seu pick marcado como intenção
+        if timer.get("phase") == "PLANNING" and cfg.get("auto_escolher"):
+            nome = da_lista(cfg.get("auto_pick_lista"), pegaveis, mostrando_aliados)
+            for grupo in sessao.get("actions") or []:
+                for x in grupo:
+                    if (x.get("actorCellId") == meu and x.get("type") == "pick" and not x.get("completed")
+                            and not x.get("championId") and nome and (x.get("id"), "intencao") not in self._auto_feito):
+                        ok, r = c.enviar("PATCH", f"/lol-champ-select/v1/session/actions/{x['id']}",
+                                         {"championId": c.id_campeao(nome)})
+                        self._auto_feito.add((x.get("id"), "intencao"))
+                        registrar(f"Intenção de pick: {nome} -> {'ok' if ok else r}")
+        for grupo in sessao.get("actions") or []:
+            for a in grupo:
+                if a.get("actorCellId") != meu or a.get("completed") or not a.get("isInProgress"):
+                    continue
+                tipo, aid = a.get("type"), a.get("id")
+                sugestao_ok = cfg.get("auto_usar_sugestao", True)
+                if tipo == "ban" and cfg.get("auto_banir"):
+                    nome = da_lista(cfg.get("auto_ban_lista"), banivies, mostrando_aliados)
+                    if not nome and sugestao_ok:
+                        nome = d["ban"].get("sugestao") if not d["ban"].get("feito") else None
+                    validos = banivies
+                elif tipo == "pick" and cfg.get("auto_escolher"):
+                    nome = da_lista(cfg.get("auto_pick_lista"), pegaveis, mostrando_aliados)
+                    if not nome and sugestao_ok:
+                        nome = d["picks"][0]["nome"] if d.get("picks") else None
+                    validos = pegaveis
+                else:
+                    continue
+                atual = a.get("championId") or 0
+                if atual in fora:              # o que estava marcado foi banido ou pego: escolhe outro
+                    atual = 0
+                    self._auto_feito.discard((aid, "marcar"))
+                if not atual and nome and (aid, "marcar") not in self._auto_feito:
+                    cid = c.id_campeao(nome)
+                    if cid and (not validos or cid in validos):
+                        ok, r = c.enviar("PATCH", f"/lol-champ-select/v1/session/actions/{aid}", {"championId": cid})
+                        self._auto_feito.add((aid, "marcar"))
+                        registrar(f"Auto {tipo}: marcar {nome} -> {'ok' if ok else r}")
+                        if ok:
+                            atual = cid
+                            self._evento("ok", f"{'Ban' if tipo == 'ban' else 'Pick'} marcado: {nome}")
+                    else:
+                        self._auto_feito.add((aid, "marcar"))
+                        registrar(f"Auto {tipo}: {nome} não está disponível")
+                if atual and cfg.get("auto_confirmar") and (aid, "confirmar") not in self._auto_feito:
+                    inicio = self._auto_feito_inicio(aid)
+                    pronto = (0 < resta <= cfg.get("confirmar_com", 8)) or \
+                             (resta <= 0 and time.monotonic() - inicio >= 30 - cfg.get("confirmar_com", 8))
+                    if pronto:
+                        ok, r = c.enviar("POST", f"/lol-champ-select/v1/session/actions/{aid}/complete")
+                        self._auto_feito.add((aid, "confirmar"))
+                        registrar(f"Auto {tipo}: confirmar -> {'ok' if ok else r}")
+                        if ok:
+                            self._evento("ok", "Ban confirmado" if tipo == "ban" else "Pick confirmado")
+
+    def _auto_feito_inicio(self, aid):
+        """Quando a vez dessa ação começou (relógio próprio, caso o cliente não mande o tempo)."""
+        chave = (aid, "inicio")
+        for x in self._auto_feito:
+            if isinstance(x, tuple) and len(x) == 3 and x[:2] == chave:
+                return x[2]
+        t = time.monotonic()
+        self._auto_feito.add((aid, "inicio", t))
+        return t
+
+    def _laco_selecao(self):
+        """Mantém a fila e a seleção andando mesmo com a janela escondida ou minimizada
+        (a página para de perguntar quando está escondida)."""
+        while True:
+            try:
+                if self._cliente.cred and time.monotonic() - self._ultimo_estado > 2.5:
+                    fase = self._cliente.get("/lol-gameflow/v1/gameflow-phase")
+                    if fase in ("ReadyCheck", "ChampSelect") and self._trava_estado.acquire(timeout=1):
+                        try:
+                            self._estado()
+                        finally:
+                            self._trava_estado.release()
+            except Exception:
+                pass
+            time.sleep(1)
+
+    def marcar_campeao(self, tipo, nome):
+        """Botão 'Marcar no cliente': mostra o campeão na sua vez de banir ou escolher."""
+        c = self._cliente
+        if not c.cred:
+            return "Abra o cliente do LoL primeiro"
+        sessao = c.get("/lol-champ-select/v1/session") or {}
+        meu = sessao.get("localPlayerCellId")
+        cid = c.id_campeao(nome)
+        if not cid:
+            return f"Não achei {nome} no cliente"
+        for grupo in sessao.get("actions") or []:
+            for a in grupo:
+                if a.get("actorCellId") == meu and a.get("type") == tipo and not a.get("completed") and a.get("isInProgress"):
+                    ok, r = c.enviar("PATCH", f"/lol-champ-select/v1/session/actions/{a['id']}", {"championId": cid})
+                    registrar(f"Marcar {tipo} {nome} -> {'ok' if ok else r}")
+                    return None if ok else "O cliente não deixou marcar esse campeão"
+        return "Ainda não é a sua vez" if tipo == "pick" else "Ainda não é a sua vez de banir"
+
+    def _ranquear_picks(self, d, perfil, nec, meu_sem_mim, ini):
+        rota = d["rota"]
+        fora = {normalizar(x) for x in d["banidos"]} | \
+               {normalizar(t["nome"]) for t in d["time"] if t["nome"] and not t["eu"]} | \
+               {normalizar(i["nome"]) for i in d["inimigos"] if i["nome"]}
+        contra = {normalizar(p["nome"]): p["motivo"] for p in d["picks"] if p["motivo"].startswith("Bom contra")}
+        # candidatos: matchups, seu pool e o que você mais joga nessa rota
+        jogados = {}
+        for p in self._hist.partidas:
+            if p.get("campeao") and (not rota or p.get("rota") == rota):
+                jogados[p["campeao"]] = jogados.get(p["campeao"], 0) + 1
+        mais_jogados = [c for c, n in sorted(jogados.items(), key=lambda x: -x[1]) if n >= 3][:6]
+        candidatos = [p["nome"] for p in d["picks"]] + list(self._mu.pool(rota)) + mais_jogados
+        fase_time = (meu_sem_mim or {}).get("escala")
+        vistos, lista = set(), []
+        for nome in candidatos:
+            chave = normalizar(nome)
+            if not nome or chave in vistos or chave in fora:
+                continue
+            vistos.add(chave)
+            nota, motivos = 5.0, []
+            if chave in contra:
+                nota += 2
+                motivos.append(contra[chave])
+            h = self._hist.com(nome)
+            if h and h["jogos"] >= 3:
+                nota += max(-2, min(2, (h["taxa"] - 50) / 8)) + min(h["jogos"], 40) / 20
+                motivos.append(f"{h['taxa']}% em {h['jogos']} jogos seus")
+            elif not h:
+                nota -= 1
+            pf = perfil(nome)
+            bate = [n for n in nec if pf and atende(pf, n)]
+            if bate:
+                nota += .8 * len(bate)
+                motivos.append("Traz " + " e ".join(TEXTO_NECESSIDADE[n] for n in bate))
+            escala = (ler_comp([pf]) or {}).get("escala") if pf else None
+            if escala and fase_time and escala != fase_time:
+                nota += .6          # completa o time: forte numa fase em que o time é fraco
+                motivos.append({"cedo": "Dá força ao time no começo", "meio": "Forte no meio do jogo",
+                                "tarde": "Carrega o fim do jogo"}[escala])
+            if not motivos:
+                motivos.append("Do seu pool")
+            lista.append({"nome": nome, "nota": round(max(0, min(10, nota)), 1), "motivo": " · ".join(motivos[:2]),
+                          "motivos": motivos, "escala": escala,
+                          "jogos": h["jogos"] if h else 0, "taxa": h["taxa"] if h else None})
+        lista.sort(key=lambda x: -x["nota"])
+        return lista[:4]
 
     def _historico_selecao(self, d):
         c = self._cliente
@@ -1940,6 +2628,17 @@ class Api:
             return False
         if chave == "atraso_segundos":
             valor = max(0, min(8, int(valor)))
+        if chave in ("auto_pick_lista", "auto_ban_lista"):
+            if not isinstance(valor, list):
+                return False
+            valor = [str(x).strip() for x in valor if str(x).strip()][:5]
+        if chave == "confirmar_com":
+            valor = max(3, min(25, int(valor)))
+        if chave == "atalho_partida":
+            if not ler_atalho(valor):
+                return False
+            if self._atalho:
+                self._atalho.desligar()       # religa com a combinação nova no próximo ciclo
         self._cfg[chave] = valor
         if chave == "fonte_build":
             self._importado = None  # reimporta com a nova fonte se já travou
@@ -2086,10 +2785,14 @@ class Api:
             return "Você já está na versão mais nova"
 
         def tarefa(progresso):
-            instalar_atualizacao(info, progresso)
+            script = instalar_atualizacao(info, progresso)
             self._evento("ok", f"Hydra {info['versao']} instalado. Reabrindo…")
             time.sleep(1.5)
-            subprocess.Popen([sys.executable, os.path.join(PASTA, "hydra.py")], cwd=PASTA)
+            if script:
+                subprocess.Popen(["cmd", "/c", script], cwd=PASTA,
+                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            else:
+                subprocess.Popen([sys.executable, os.path.join(PASTA, "hydra.py")], cwd=PASTA)
             if self._janela:
                 self._janela.destroy()
         return None if self._rodar_tarefa("Atualizando o Hydra", tarefa) else "Já tem uma tarefa rodando"
@@ -2141,6 +2844,67 @@ class Api:
         self._imagens[caminho] = uri
         return uri
 
+    # ---- primeira abertura
+
+    def precisa_boas_vindas(self):
+        return not self._cfg.get("boas_vindas_feitas")
+
+    def concluir_boas_vindas(self, rotas, main, aceitar, discord_status):
+        dados = ler_json(ARQ_MATCHUPS, {})
+        pool = dados.setdefault("meu_pool", {})
+        for r in rotas or []:
+            lista = pool.setdefault(r, [])
+            if main and main not in lista:
+                lista.insert(0, main)
+        if rotas:
+            salvar_json(ARQ_MATCHUPS, dados)
+        self._cfg.update(boas_vindas_feitas=True, aceitar_automatico=bool(aceitar),
+                         status_discord=bool(discord_status), rotas=rotas or [], main=main or "")
+        salvar_config(self._cfg)
+        self._mu.mtime = None      # recarrega os matchups
+        return True
+
+    # ---- editor visual dos matchups
+
+    def obter_matchups(self):
+        return ler_json(ARQ_MATCHUPS, {})
+
+    def salvar_matchups(self, dados):
+        if not isinstance(dados, dict):
+            return "Dados inválidos"
+        atual = ler_json(ARQ_MATCHUPS, {})
+        for k, v in atual.items():            # mantém as chaves de explicação do arquivo
+            if k.startswith("_") and k not in dados:
+                dados[k] = v
+        tmp = ARQ_MATCHUPS + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(dados, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, ARQ_MATCHUPS)
+        self._mu.mtime = None
+        self._importado = None
+        return None
+
+    def catalogo(self):
+        """Nomes de campeões, itens e runas do cliente, para o autocompletar do editor."""
+        c = self._cliente
+        if not c.cred:
+            return {"campeoes": [], "itens": [], "runas": []}
+        try:
+            c._campeoes()
+            itens = [x for x in catalogo_itens(c).values()
+                     if isinstance(x.get("id"), int) and 1000 <= x["id"] < 8000 and x.get("inStore", True)
+                     and (x.get("priceTotal") or 0) >= 300 and not x.get("requiredChampion")]
+            runas = c.get("/lol-game-data/assets/v1/perks.json") or []
+            return {"campeoes": sorted(c.campeoes.values()),
+                    "itens": sorted({x["name"] for x in itens if x.get("name")}),
+                    "runas": sorted({x["name"] for x in runas if x.get("name") and x.get("id", 0) >= 5000})}
+        except ConnectionError:
+            return {"campeoes": [], "itens": [], "runas": []}
+
+    def abrir_discord(self):
+        import webbrowser
+        webbrowser.open(LINK_DISCORD)
+
     def abrir_matchups(self):
         if os.path.exists(ARQ_MATCHUPS):
             os.startfile(ARQ_MATCHUPS)
@@ -2168,6 +2932,14 @@ def main():
         api._encaixe = Encaixe(api._janela, largura=400)
         api._encaixe.ligado = bool(api._cfg.get("encaixar", True))
         threading.Thread(target=api._encaixe.rodar, daemon=True).start()
+        try:
+            api._atalho = Atalho(api.alternar_janela)
+            api._atalho.iniciar()
+            threading.Thread(target=api._laco_atalho, daemon=True).start()
+        except Exception as e:
+            registrar(f"Atalho indisponível: {e}")
+            api._atalho = None
+    threading.Thread(target=api._laco_selecao, daemon=True).start()
     webview.start()
 
 

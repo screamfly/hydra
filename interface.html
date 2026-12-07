@@ -204,8 +204,16 @@
   .gaveta header { display: flex; align-items: center; padding: 12px 10px 10px 16px; border-bottom: 1px solid var(--linha); }
   .gaveta header h2 { font: 800 24px var(--titulo); flex: 1; }
   .gaveta .corpo { flex: 1; overflow-y: auto; padding: 6px 16px 20px; }
-  .secao { padding: 14px 0; border-bottom: 1px solid var(--linha); }
-  .secao h3 { font: 700 18px var(--titulo); margin-bottom: 4px; }
+  .secao { padding: 12px 14px; margin-top: 10px; background: var(--escama); border: 1px solid var(--linha); border-radius: 12px; scroll-margin-top: 54px; }
+  .secao h3 { font: 800 19px var(--titulo); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .secao h3::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--sangue); }
+  .secao .opcao + .opcao { border-top: 1px solid var(--linha); }
+  .nav-cfg { position: sticky; top: -6px; z-index: 2; display: flex; gap: 5px; overflow-x: auto; padding: 10px 0 8px; margin: 0 -16px; padding-left: 16px; padding-right: 16px;
+    background: linear-gradient(var(--abismo) 80%, transparent); scrollbar-width: none; }
+  .nav-cfg::-webkit-scrollbar { display: none; }
+  .nav-cfg button { flex: none; border: 1px solid var(--linha); background: var(--escama); color: var(--cinza); border-radius: 999px; padding: 5px 11px; font: 700 12px var(--texto); cursor: pointer; transition: all .2s; }
+  .nav-cfg button:hover { color: var(--osso); border-color: var(--apagado); }
+  .nav-cfg button.on { background: var(--sangue); border-color: var(--sangue); color: #fff; box-shadow: 0 4px 14px rgba(215,38,61,.35); }
   .secao > p { color: var(--cinza); font-size: 12px; margin-bottom: 10px; }
   .opcao { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; cursor: pointer; background: none; border: 0; width: 100%; text-align: left; }
   .opcao span { font-size: 13px; }
@@ -230,6 +238,8 @@
   .seg { display: flex; background: var(--escama); border: 1px solid var(--linha); border-radius: 9px; padding: 2px; }
   .seg button { border: 0; background: none; flex: 1; padding: 6px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--cinza); }
   .seg button.on { background: var(--sangue); color: #fff; }
+  .atalho-bt { min-width: 104px; border-style: dashed; font-weight: 800; }
+  .atalho-bt.ouvindo { border-color: var(--brasa); color: var(--brasa); }
 
 
   /* ===================== vida ===================== */
@@ -433,6 +443,326 @@
   .versao-linha { font-size: 12.5px; margin-bottom: 8px; }
   .versao-linha small { color: var(--cinza); display: block; }
 
+  /* ===================== primeira abertura e editor ===================== */
+  .ov { position: fixed; inset: 0; z-index: 60; background: rgba(8,4,5,.82); display: grid; place-items: center; opacity: 0; transition: opacity .3s; }
+  .ov.on { opacity: 1; }
+  .ov-caixa { width: calc(100% - 28px); max-width: 380px; background: var(--abismo); border: 1px solid var(--sangue-escuro); border-radius: 16px; padding: 20px 18px; box-shadow: 0 30px 80px rgba(0,0,0,.6); transform: translateY(14px) scale(.97); transition: transform .4s cubic-bezier(.2,.9,.3,1); }
+  .ov.on .ov-caixa { transform: none; }
+  .ov-pontos { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+  .ov-pontos span { width: 22px; height: 4px; border-radius: 2px; background: var(--escama2); transition: background .3s, width .3s; }
+  .ov-pontos span.on { background: var(--sangue); width: 34px; }
+  .ov-palco { position: relative; min-height: 330px; }
+  .ov-passo { animation: surge .45s cubic-bezier(.2,.9,.3,1) both; text-align: center; }
+  .ov-passo.sai { position: absolute; inset: 0; animation: sai-tela .22s ease-in forwards; }
+  .ov-passo h1 { font: 800 30px/1.1 var(--titulo); margin: 6px 0 8px; }
+  .ov-passo > p { color: var(--cinza); font-size: 13px; margin-bottom: 16px; }
+  .btn.grande { padding: 11px 26px; font-size: 14px; margin-top: 8px; }
+  .ov-rotas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .ov-rota { background: var(--escama); border: 1px solid var(--linha); border-radius: 10px; padding: 10px 2px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; transition: border-color .2s, transform .2s cubic-bezier(.3,1.4,.5,1), background .2s; }
+  .ov-rota .em { font-size: 20px; }
+  .ov-rota:hover { transform: translateY(-2px); }
+  .ov-rota.on { border-color: var(--sangue); background: rgba(215,38,61,.16); box-shadow: 0 0 0 3px rgba(215,38,61,.2); }
+  .ov-nav { display: flex; justify-content: space-between; margin-top: 18px; }
+  .ov-opcoes { text-align: left; }
+  .ov-opcoes .opcao .btn { padding: 6px 12px; }
+  .editor { place-items: stretch; }
+  .ed-caixa { position: absolute; inset: 0; background: var(--abismo); display: flex; flex-direction: column; transform: translateY(24px); transition: transform .35s cubic-bezier(.2,.9,.3,1); }
+  .ov.on .ed-caixa { transform: none; }
+  .ed-topo { display: flex; align-items: center; padding: 12px 10px 8px 16px; }
+  .ed-topo h2 { font: 800 24px var(--titulo); flex: 1; }
+  .ed-rotas { margin: 0 14px 8px; }
+  .ed-corpo { flex: 1; overflow-y: auto; padding: 0 16px 16px; }
+  .ed-secao { padding: 12px 0; border-bottom: 1px solid var(--linha); }
+  .ed-secao h3 { font: 700 18px var(--titulo); }
+  .ed-secao > p { color: var(--cinza); font-size: 12px; margin: 2px 0 8px; }
+  .ed-secao h4 { font: 700 14px var(--titulo); color: var(--cinza); margin: 12px 0 4px; }
+  .ed-chip-linha { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ed-chip { padding: 3px 3px 3px 4px; }
+  .ed-chip .ord { font: 700 11px var(--texto); color: var(--brasa); background: rgba(255,107,61,.15); border-radius: 10px; padding: 1px 6px; margin-right: 2px; }
+  .ed-principal { font-style: normal; font-size: 10.5px; color: var(--brasa); margin-left: 2px; }
+  .ed-mu { background: var(--escama); border: 1px solid var(--linha); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .ed-mu-cab { display: flex; align-items: center; justify-content: space-between; }
+  .ed-mu-cab b { font: 700 16px var(--titulo); }
+  .ed-mu .campo { margin-top: 4px; }
+  .ed-dica { width: 100%; margin-top: 6px; background: var(--escama); border: 1px solid var(--linha); border-radius: 8px; color: var(--osso); padding: 8px 10px; font: inherit; font-size: 12.5px; resize: vertical; user-select: text; }
+  .ed-dica:focus { border-color: var(--sangue); outline: none; }
+  .ed-camps { flex-wrap: wrap; margin-bottom: 4px; }
+  .ed-camps button { flex: none; padding: 5px 10px; }
+  .ed-rodape { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 1px solid var(--linha); }
+  .ed-rodape small { color: var(--brasa); font-size: 11.5px; }
+
+
+  /* ===== janela de configurações ===== */
+  body.modo-config { flex-direction: row; font-size: 14px; }
+  body.modo-config > *:not(#cfgw):not(#toasts):not(#dica):not(.ov) { display: none !important; }
+  #cfgw { flex: 1; display: grid; grid-template-columns: 230px 1fr; min-height: 0; }
+  .cfgw-nav { background: var(--escama); border-right: 1px solid var(--linha); display: flex; flex-direction: column; padding: 14px 12px; gap: 2px; min-height: 0; }
+  .cfgw-logo { display: flex; align-items: center; gap: 10px; font: 800 24px var(--titulo); padding: 4px 8px 16px; }
+  .cfgw-logo svg { width: 28px; height: 28px; flex: none; }
+  #cfgw-lista { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+  #cfgw-lista button { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 0; background: none; border-radius: 9px; color: var(--cinza); font: 700 14px var(--texto); cursor: pointer; text-align: left; position: relative; transition: background .2s, color .2s; }
+  #cfgw-lista button svg { width: 19px; height: 19px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #cfgw-lista button:hover { background: var(--escama2); color: var(--osso); }
+  #cfgw-lista button.on { background: var(--escama2); color: var(--osso); }
+  #cfgw-lista button.on::before { content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--sangue); box-shadow: 0 0 12px rgba(215,38,61,.6); }
+  #cfgw-lista button.on svg { color: var(--brasa); }
+  .cfgw-rodape { margin-top: auto; padding: 8px 12px; color: var(--apagado); font-size: 12px; }
+  .cfgw-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .cfgw-cab { display: flex; align-items: flex-start; gap: 12px; padding: 22px 26px 14px; border-bottom: 1px solid var(--linha); }
+  .cfgw-cab h1 { font: 800 32px var(--titulo); line-height: 1; }
+  .cfgw-cab p { color: var(--cinza); margin-top: 5px; }
+  .cfgw-x { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 9px; background: none; color: var(--cinza); font-size: 17px; cursor: pointer; }
+  .cfgw-x:hover { background: var(--escama2); color: var(--osso); }
+  .cfgw-corpo { flex: 1; overflow-y: auto; padding: 18px 26px 26px; }
+  body.modo-config .secao { background: none; border: 0; padding: 0; margin: 0; }
+  body.modo-config .secao h3 { display: none; }
+  body.modo-config .secao > p { font-size: 13.5px; margin-bottom: 14px; max-width: 620px; }
+  body.modo-config .secao .opcao { padding: 14px 16px; background: var(--escama); border: 1px solid var(--linha); border-radius: 11px; margin-bottom: 8px; }
+  body.modo-config .secao .opcao + .opcao { border-top: 1px solid var(--linha); }
+  body.modo-config .secao .opcao:hover { border-color: var(--apagado); }
+  body.modo-config .opcao span { font-size: 14px; font-weight: 700; }
+  body.modo-config .opcao small { font-size: 12.5px; font-weight: 500; margin-top: 2px; }
+  body.modo-config .btn { padding: 10px 16px; font-size: 13.5px; }
+  body.modo-config .seg button { padding: 9px; font-size: 13.5px; }
+  body.modo-config .campo input { padding: 11px 13px; font-size: 14px; }
+  body.modo-config input[type=range] { width: 200px; }
+  .entra-cfg { animation: surge .4s cubic-bezier(.2,.9,.3,1) both; }
+
+  /* animações da janela de configurações */
+  body.modo-config #cfgw { animation: abre-cfg .45s cubic-bezier(.2,.9,.3,1) both; }
+  body.modo-config.saindo #cfgw { animation: fecha-cfg .22s ease-in forwards; }
+  @keyframes abre-cfg { from { opacity: 0; transform: scale(.985) translateY(8px); } }
+  @keyframes fecha-cfg { to { opacity: 0; transform: scale(.985) translateY(6px); } }
+  #cfgw-lista { position: relative; }
+  #cfgw-lista .marcador { position: absolute; left: 0; right: 0; border-radius: 9px; background: var(--escama2); pointer-events: none;
+    transition: top .38s cubic-bezier(.3,1.25,.5,1), height .38s cubic-bezier(.3,1.25,.5,1); }
+  #cfgw-lista .marcador::before { content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--sangue); box-shadow: 0 0 14px rgba(215,38,61,.7); }
+  #cfgw-lista button { z-index: 1; }
+  #cfgw-lista button.on { background: none; }
+  #cfgw-lista button.on::before { display: none; }
+  #cfgw-lista button svg { transition: transform .3s cubic-bezier(.3,1.5,.5,1), color .2s; }
+  #cfgw-lista button:hover svg { transform: scale(1.15) rotate(-6deg); }
+  #cfgw-lista button.on svg { transform: scale(1.1); }
+  .cfgw-cab h1 { transition: opacity .2s; }
+  .cfgw-cab.troca h1, .cfgw-cab.troca p { animation: titulo-in .4s cubic-bezier(.2,.9,.3,1) both; }
+  .cfgw-cab.troca p { animation-delay: .05s; }
+  @keyframes titulo-in { from { opacity: 0; transform: translateX(-10px); } }
+  body.modo-config .secao.entra-cfg > * { animation: item-in .42s cubic-bezier(.2,.9,.3,1) both; }
+  body.modo-config .secao.entra-cfg > *:nth-child(2) { animation-delay: .04s; } body.modo-config .secao.entra-cfg > *:nth-child(3) { animation-delay: .08s; }
+  body.modo-config .secao.entra-cfg > *:nth-child(4) { animation-delay: .12s; } body.modo-config .secao.entra-cfg > *:nth-child(5) { animation-delay: .16s; }
+  body.modo-config .secao.entra-cfg > *:nth-child(n+6) { animation-delay: .2s; }
+  @keyframes item-in { from { opacity: 0; transform: translateY(10px); } }
+  body.modo-config .secao.entra-cfg { animation: none; }
+  body.modo-config .secao .opcao { transition: border-color .2s, transform .2s cubic-bezier(.3,1.4,.5,1), box-shadow .2s, background .2s; }
+  body.modo-config .secao .opcao:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,.35); border-color: rgba(215,38,61,.45); }
+  body.modo-config .secao .opcao:active { transform: translateY(0) scale(.99); }
+  body.modo-config .trilho-t { width: 40px; height: 22px; border-radius: 11px; }
+  body.modo-config .trilho-t::after { width: 16px; height: 16px; top: 3px; left: 3px; transition: left .3s cubic-bezier(.3,1.5,.5,1), width .15s, background .2s; }
+  body.modo-config .opcao:active .trilho-t::after { width: 21px; }
+  body.modo-config .on > .trilho-t::after, body.modo-config .trilho-t.on::after { left: 21px; box-shadow: 0 0 10px rgba(215,38,61,.8); }
+  body.modo-config .opcao:active .on > .trilho-t::after, body.modo-config .opcao:active .trilho-t.on::after { left: 16px; }
+  body.modo-config .btn { transition: transform .15s cubic-bezier(.3,1.5,.5,1), background .2s, border-color .2s, box-shadow .2s; }
+  body.modo-config .btn:hover { transform: translateY(-1px); }
+  body.modo-config .btn.forte:hover { box-shadow: 0 8px 22px rgba(215,38,61,.45); }
+  .salvo { margin-left: auto; align-self: center; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--vitoria);
+    background: rgba(90,208,138,.1); border: 1px solid rgba(90,208,138,.35); padding: 5px 11px; border-radius: 999px; opacity: 0; transform: translateY(-4px) scale(.95); transition: opacity .2s, transform .25s cubic-bezier(.3,1.5,.5,1); }
+  .salvo.on { opacity: 1; transform: none; }
+  .salvo + .cfgw-x { margin-left: 8px; }
+  .atalho-bt.ouvindo { animation: pisca-borda 1s infinite; }
+  @keyframes pisca-borda { 50% { border-color: transparent; } }
+
+  .nota-pick { margin-left: auto; text-align: center; flex: none; }
+  .nota-pick b { display: block; font: 800 30px var(--titulo); color: var(--brasa); line-height: 1; text-shadow: 0 0 18px rgba(255,107,61,.45); }
+  .nota-pick small { font-size: 10px; color: var(--cinza); }
+  .motivos-pick { list-style: none; margin: 8px 0 2px; display: flex; flex-direction: column; gap: 3px; }
+  .motivos-pick li { font-size: 12px; color: #d6c7c2; padding-left: 14px; position: relative; animation: surge .4s both; }
+  .motivos-pick li:nth-child(2) { animation-delay: .06s; } .motivos-pick li:nth-child(3) { animation-delay: .12s; }
+  .motivos-pick li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 6px; height: 6px; transform: rotate(45deg); background: var(--sangue); }
+  .fases-pick { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+  .fases-pick .rot { font-size: 11px; color: var(--cinza); margin-right: 4px; }
+  .fases-pick .fase { flex: 1; text-align: center; font-size: 11px; font-weight: 700; padding: 4px 0; border-radius: 6px; background: var(--escama2); color: var(--apagado); transition: all .3s; }
+  .fases-pick .fase.on { background: rgba(215,38,61,.2); color: var(--osso); box-shadow: inset 0 -2px 0 var(--sangue); }
+
+  /* ===== ban e pick lado a lado ===== */
+  .decisoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { background: var(--escama); border: 1px solid var(--linha); border-radius: 13px; padding: 9px 10px 10px; position: relative; overflow: hidden;
+    transition: border-color .3s, box-shadow .3s, transform .25s cubic-bezier(.3,1.4,.5,1); }
+  .tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--linha); transition: background .3s; }
+  .tile.ban::before { background: linear-gradient(90deg, var(--sangue-escuro), var(--sangue)); }
+  .tile.pick::before { background: linear-gradient(90deg, #8a7b75, var(--osso)); }
+  .tile.ativa { border-color: var(--sangue); box-shadow: 0 0 0 1px rgba(215,38,61,.35), 0 10px 26px rgba(215,38,61,.18); animation: vez-pulsa 2.2s ease-in-out infinite; }
+  @keyframes vez-pulsa { 50% { box-shadow: 0 0 0 1px rgba(215,38,61,.6), 0 10px 30px rgba(215,38,61,.32); } }
+  .tile:hover { transform: translateY(-2px); }
+  .tile-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .tile-rot { font: 800 15px var(--titulo); letter-spacing: .3px; }
+  .tile.ban .tile-rot { color: var(--sangue); }
+  .tile-estado { font-size: 10.5px; font-weight: 700; color: var(--apagado); padding: 1px 7px; border-radius: 999px; background: var(--escama2); }
+  .tile.feita .tile-estado { color: var(--vitoria); background: rgba(90,208,138,.1); }
+  .tile.ativa .tile-estado { color: #fff; background: var(--sangue); }
+  .tile-corpo { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .tile-corpo .ic { border-radius: 10px; flex: none; }
+  .tile.ban .tile-corpo .ic { border: 2px solid var(--sangue); }
+  .tile.pick .tile-corpo .ic { border: 2px solid var(--osso); }
+  .tile-txt { min-width: 0; flex: 1; }
+  .tile-txt b { display: block; font: 800 21px/1 var(--titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile-txt small { display: block; color: var(--cinza); font-size: 11px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile-nota { text-align: center; flex: none; }
+  .tile-nota b { display: block; font: 800 24px/1 var(--titulo); color: var(--brasa); text-shadow: 0 0 16px rgba(255,107,61,.45); }
+  .tile-nota small { font-size: 9.5px; color: var(--cinza); }
+  /* ===== por que esse pick ===== */
+  .porque { background: var(--escama); border: 1px solid var(--linha); border-radius: 13px; padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .porque-cab h3 { font: 800 17px var(--titulo); display: flex; align-items: center; gap: 7px; }
+  .porque-cab h3::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--sangue); }
+  .porque-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip-motivo { font-size: 11.5px; font-weight: 600; color: #e6d9d3; background: var(--escama2); border: 1px solid var(--linha); border-radius: 8px; padding: 4px 9px; animation: surge .4s cubic-bezier(.2,.9,.3,1) both; }
+  .forca, .outras { display: flex; flex-direction: column; gap: 5px; }
+  .forca-rot { font-size: 11px; font-weight: 700; color: var(--cinza); }
+  .forca-trilho { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .forca-trilho span { text-align: center; font-size: 11px; font-weight: 700; color: var(--apagado); padding: 5px 0; background: var(--escama2); }
+  .forca-trilho span:first-child { border-radius: 7px 0 0 7px; } .forca-trilho span:last-child { border-radius: 0 7px 7px 0; }
+  .forca-trilho span.on { color: #fff; background: linear-gradient(180deg, var(--sangue), var(--sangue-escuro)); box-shadow: 0 4px 14px rgba(215,38,61,.35); }
+  .outras-lista { display: flex; gap: 6px; }
+  .outra { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: var(--escama2); border: 1px solid var(--linha); border-radius: 9px; padding: 4px 7px 4px 4px; transition: border-color .2s, transform .2s cubic-bezier(.3,1.4,.5,1); }
+  .outra:hover { border-color: var(--apagado); transform: translateY(-1px); }
+  .outra span { font-size: 11.5px; font-weight: 700; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .outra b { font: 800 14px var(--titulo); color: var(--brasa); }
+
+  /* ===== build organizada ===== */
+  .rot-build { font-size: 11px; font-weight: 800; color: var(--cinza); margin: 12px 0 6px; letter-spacing: .2px; }
+  .lista-itens { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .lista-itens li { display: flex; align-items: center; gap: 9px; background: var(--escama2); border: 1px solid transparent; border-radius: 9px; padding: 4px 9px 4px 5px;
+    animation: surge .4s cubic-bezier(.2,.9,.3,1) both; transition: border-color .2s, transform .2s cubic-bezier(.3,1.4,.5,1); }
+  .lista-itens li:hover { border-color: var(--linha); transform: translateX(2px); }
+  .lista-itens .num { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 11px var(--texto); color: var(--brasa); background: rgba(255,107,61,.12); flex: none; }
+  .lista-itens .ic { border-radius: 7px; flex: none; }
+  .nome-item { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .uso-item { display: flex; align-items: center; gap: 6px; flex: none; }
+  .uso-barra { width: 44px; height: 5px; border-radius: 3px; background: var(--abismo); overflow: hidden; }
+  .uso-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--sangue), var(--brasa)); transition: width .9s cubic-bezier(.2,.8,.2,1); }
+  .uso-item b { font-size: 11px; color: var(--cinza); width: 30px; text-align: right; }
+  .bloco-runas { display: flex; flex-direction: column; gap: 8px; background: var(--escama2); border-radius: 10px; padding: 9px 10px; }
+  .runa-chave { display: flex; align-items: center; gap: 10px; }
+  .runa-chave b { display: block; font: 800 18px/1 var(--titulo); }
+  .runa-chave small { color: var(--cinza); font-size: 11px; }
+  .runas-resto { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .sep-runas { width: 1px; height: 20px; background: var(--linha); margin: 0 4px; }
+
+  /* ===== seleção por etapas ===== */
+  .etapas, .palco, .outras-opcoes, .btn-marcar { flex: none; }
+  .etapas { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--escama); border: 1px solid var(--linha); border-radius: 12px; padding: 3px; }
+  .etapa-pilula { position: absolute; top: 3px; bottom: 3px; border-radius: 9px; background: var(--sangue); box-shadow: 0 6px 18px rgba(215,38,61,.4);
+    transition: left .4s cubic-bezier(.3,1.3,.5,1), width .4s cubic-bezier(.3,1.3,.5,1); }
+  .etapa { position: relative; z-index: 1; border: 0; background: none; padding: 8px 4px; border-radius: 9px; cursor: pointer; font: 800 12.5px var(--texto); color: var(--cinza);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .25s; }
+  .etapa.feita { color: var(--vitoria); }
+  .etapa.on { color: #fff; }
+  .etapa:disabled { opacity: .45; cursor: default; }
+  .palco { position: relative; min-height: 318px; border-radius: 18px; overflow: hidden; border: 1px solid var(--linha); display: flex; flex-direction: column; align-items: center; padding: 30px 16px 16px;
+    background: radial-gradient(120% 90% at 50% 0%, #5a1d2a, var(--escama) 70%); animation: surge .45s cubic-bezier(.2,.9,.3,1) both; }
+  .palco.de-ban { background: radial-gradient(120% 90% at 50% 0%, #4a0d18, var(--escama) 70%); }
+  .palco.vez { border-color: var(--sangue); box-shadow: 0 0 0 1px rgba(215,38,61,.3), 0 14px 40px rgba(215,38,61,.18); }
+  .palco-fundo { position: absolute; inset: -4%; background: center 20%/cover; opacity: 0; transition: opacity 1s; animation: respira 18s ease-in-out infinite alternate; }
+  .palco-fundo.on { opacity: .35; }
+  .palco::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,10,12,.2), rgba(18,10,12,.85) 75%); pointer-events: none; }
+  .palco > *:not(.palco-fundo) { position: relative; z-index: 1; }
+  .palco .retrato { border-radius: 50% !important; border: 3px solid var(--osso); box-shadow: 0 0 0 6px rgba(239,230,220,.06), 0 0 44px rgba(215,38,61,.55);
+    animation: retrato-in .6s cubic-bezier(.2,1.3,.4,1) both; font-size: 26px; }
+  .palco.de-ban .retrato { border-color: var(--sangue); }
+  @keyframes retrato-in { from { transform: scale(.6); opacity: 0; } }
+  .palco-nome { font: 800 48px/1 var(--titulo); margin-top: 14px; text-align: center; animation: surge .5s .08s cubic-bezier(.2,.9,.3,1) both; }
+  .palco-sub { color: var(--cinza); font-size: 12.5px; margin-top: 6px; text-align: center; animation: surge .5s .12s both; }
+  .palco.feito .palco-sub { color: var(--vitoria); }
+  .palco-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 16px; }
+  .palco-chips span { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12); animation: surge .4s both; }
+  .palco-chips span.fase { border-color: rgba(215,38,61,.6); color: #ffd0d6; }
+  .palco-nota { position: absolute !important; right: 12px; top: 12px; width: 66px; height: 66px; display: grid; place-items: center; }
+  .palco-nota svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .palco-nota .f { fill: rgba(18,10,12,.7); stroke: var(--escama2); stroke-width: 5; }
+  .palco-nota .v { fill: none; stroke: var(--brasa); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 0 6px rgba(255,107,61,.6)); }
+  .palco-nota b { position: relative; font: 800 22px/1 var(--titulo); color: var(--brasa); margin-top: 6px; }
+  .palco-nota small { position: relative; font-size: 9px; color: var(--cinza); margin-top: -14px; }
+  .palco-vazio { color: var(--cinza); text-align: center; margin: auto; max-width: 260px; }
+  .outras-opcoes { display: flex; flex-direction: column; gap: 6px; }
+  .outras-cab { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--cinza); font-weight: 700; padding: 0 2px; }
+  .outras-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .outra-op { display: flex; align-items: center; gap: 7px; min-width: 0; background: var(--escama); border: 1px solid var(--linha); border-radius: 11px; padding: 6px;
+    animation: surge .4s both; transition: border-color .2s, transform .2s cubic-bezier(.3,1.4,.5,1); }
+  .outra-op:hover { border-color: var(--apagado); transform: translateY(-2px); }
+  .outra-op div { min-width: 0; }
+  .outra-op b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .outra-op small { font: 800 15px var(--titulo); color: var(--brasa); }
+  .btn-marcar { border: 0; border-radius: 12px; padding: 13px; font: 800 14px var(--texto); color: #fff; background: var(--sangue); cursor: pointer;
+    box-shadow: 0 8px 24px rgba(215,38,61,.4); transition: transform .15s cubic-bezier(.3,1.5,.5,1), background .2s, box-shadow .2s; animation: surge .4s .1s both; }
+  .btn-marcar:hover { background: #e83a51; transform: translateY(-1px); box-shadow: 0 10px 28px rgba(215,38,61,.5); }
+  .btn-marcar:disabled { opacity: .8; cursor: default; }
+  .btn-marcar.ok { background: var(--vitoria); color: #0c1a12; box-shadow: 0 8px 24px rgba(90,208,138,.35); }
+
+  /* ===== seleção deitada ===== */
+  body.largo main#tela { overflow: hidden; padding: 12px; }
+  .colunas { display: grid; grid-template-columns: 250px minmax(0, 1fr) 370px; gap: 12px; height: 100%; min-height: 0; }
+  .coluna { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overflow-x: hidden; min-height: 0; padding-right: 2px; scrollbar-width: thin; }
+  .coluna > * { flex: none; }
+  .coluna.centro .palco { min-height: 330px; flex: 1 0 auto; }
+  .coluna.centro .palco-nome { font-size: 56px; }
+  .coluna.centro .palco .retrato { width: 128px !important; height: 128px !important; }
+  .times-lista { display: flex; flex-direction: column; gap: 10px; }
+  .time-bloco { background: var(--escama); border: 1px solid var(--linha); border-radius: 13px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .time-bloco h3 { font: 800 16px var(--titulo); display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+  .time-bloco h3::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--osso); }
+  .time-bloco.deles h3::before { background: var(--sangue); }
+  .jog { display: flex; align-items: center; gap: 9px; padding: 3px 4px; border-radius: 9px; animation: surge .4s both; transition: background .2s; }
+  .jog:hover { background: var(--escama2); }
+  .jog.eu { background: linear-gradient(90deg, rgba(215,38,61,.22), transparent); }
+  .jog.vazio { opacity: .45; }
+  .jog .ic { border-radius: 8px; }
+  .jog b { display: block; font-size: 13px; }
+  .jog small { font-size: 10.5px; color: var(--cinza); }
+  .time-bloco .bans { display: flex; flex-wrap: wrap; gap: 5px; }
+  .etapas.duas { grid-template-columns: repeat(2, 1fr); }
+  body.largo .cabeca-card.build { min-height: 100%; }
+
+  /* ===== deitado: menos coisa na tela ===== */
+  body.largo #banner-atualizacao, body.largo .atualizacao { }
+  body.largo .jog small { display: none; }
+  body.largo .jog { padding: 4px; }
+  body.largo .jog b { font-size: 13.5px; }
+  body.largo .time-bloco { gap: 2px; }
+  body.largo .palco-chips span.bom { border-color: rgba(90,208,138,.5); color: #b8f0cf; }
+  body.largo .palco-chips span.ruim { border-color: rgba(255,90,106,.5); color: #ffc2c9; }
+  body.largo .monos-info { margin-bottom: 4px; gap: 10px; }
+  body.largo .uso-barra { display: none; }
+  body.largo .lista-itens li { background: none; border-color: transparent; padding: 3px 4px; }
+  body.largo .lista-itens li:hover { background: var(--escama2); }
+  body.largo .lista-itens { gap: 2px; }
+  body.largo .rot-build { margin: 10px 0 4px; }
+  body.largo .bloco-runas { background: none; padding: 2px 0; }
+  body.largo .ajuste { padding: 7px 9px; margin-top: 8px; }
+  body.largo .ajuste .ic { width: 30px !important; height: 30px !important; }
+  body.largo .ajuste b { font-size: 13px; }
+  body.largo .ajuste small { font-size: 11px; }
+  body.largo .outras-cab span:last-child { display: none; }
+
+  .link-discord { margin-left: auto; display: flex; align-items: center; gap: 6px; border: 1px solid var(--linha); background: var(--escama); color: var(--cinza); border-radius: 999px; padding: 4px 10px; font: 700 11.5px var(--texto); cursor: pointer; transition: color .2s, border-color .2s, transform .2s cubic-bezier(.3,1.5,.5,1); }
+  .link-discord svg { width: 15px; height: 15px; fill: currentColor; }
+  .link-discord:hover { color: #fff; border-color: #5865f2; background: rgba(88,101,242,.18); transform: translateY(-1px); }
+  .link-discord + #hora { margin-left: 10px; }
+
+  /* listas de pick e ban */
+  .lista-camps { background: var(--escama); border: 1px solid var(--linha); border-radius: 11px; padding: 12px 14px; margin-bottom: 8px; position: relative; overflow: hidden; }
+  .lista-camps::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--osso); }
+  .lista-camps.ban::before { background: var(--sangue); }
+  .lc-cab b { display: block; font-size: 14px; }
+  .lc-cab small { display: block; color: var(--cinza); font-size: 12px; }
+  .lc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; min-height: 34px; align-items: center; }
+  .lc-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--escama2); border: 1px solid var(--linha); border-radius: 999px; padding: 3px 4px 3px 4px; animation: surge .35s both; }
+  .lista-camps.pick .lc-chip:first-child { border-color: var(--osso); }
+  .lista-camps.ban .lc-chip:first-child { border-color: var(--sangue); }
+  .lc-ord { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 10.5px var(--texto); background: rgba(255,107,61,.15); color: var(--brasa); }
+  .lc-chip .ic { border-radius: 50%; }
+  .lc-nome { font-weight: 700; font-size: 12.5px; margin-right: 2px; }
+  .lc-bt { width: 22px; height: 22px; border: 0; border-radius: 50%; background: none; color: var(--cinza); cursor: pointer; font-size: 12px; transition: background .2s, color .2s; }
+  .lc-bt:hover { background: var(--escama); color: var(--osso); }
+  .lc-vazio { color: var(--apagado); font-size: 12px; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -451,6 +781,7 @@
   <main id="tela"></main>
   <footer>
     <button class="chave-auto" id="auto"><span class="trilho-t"></span>Aceitar partida sozinho</button>
+    <button class="link-discord" id="discord" title="Servidor do Hydra no Discord" aria-label="Entrar no Discord do Hydra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5.5A16.6 16.6 0 0 0 15.9 4l-.5 1a15 15 0 0 0-6.8 0l-.5-1A16.6 16.6 0 0 0 4 5.5 17.6 17.6 0 0 0 1 17.4 16.8 16.8 0 0 0 6.1 20l1.1-1.7a10.9 10.9 0 0 1-1.7-.8l.4-.3a11.8 11.8 0 0 0 12.2 0l.4.3-1.7.8 1.1 1.7a16.8 16.8 0 0 0 5.1-2.6A17.6 17.6 0 0 0 20 5.5zM8.7 15c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>Discord</button>
     <small id="hora"></small>
   </footer>
   <div id="toasts" aria-live="polite"></div>
@@ -473,6 +804,12 @@ let ultimo = "", ultimaTela = "", inimigosAntes = [], buscaDesde = null;
 let antes = {};            // estado anterior, para saber o que acabou de acontecer
 let trocandoTela = false;
 const api = () => window.pywebview ? window.pywebview.api : DEMO_API;
+// chamada ao Python com tempo-limite: uma resposta que nunca chega não pode travar a tela
+function comPrazo(promessa, ms, padrao) {
+  return Promise.race([Promise.resolve(promessa), new Promise(r => setTimeout(() => r(padrao), ms))]);
+}
+let pronto = !window.pywebview;      // sem o Python (navegador) já está pronto para a demonstração
+window.addEventListener("pywebviewready", () => { pronto = true; });
 
 function el(tag, cls, texto) {
   const e = document.createElement(tag);
@@ -654,116 +991,145 @@ function telaVazia(arte, titulo, texto) {
 }
 
 // ===================================================================== seleção
+let etapaVista = null, etapaAuto = null;
 function secoesSelecao(d) {
   const secoes = [];
   const [eBan, ePick] = estadosCabecas(d);
   if (d.aviso) secoes.push({ chave: "aviso", retrato: d.aviso, criar: () => el("div", "aviso", d.aviso) });
 
-  // herói: atualizado no lugar, para a splash não "pular"
-  const quem = d.eu || (d.picks[0] && d.picks[0].nome) || "Sua vez";
-  const sub = d.eu ? (d.travado ? "Travado. Boa partida." : "Você está mostrando esse campeão") : "Sugestão para você";
-  const dh = { quem, sub, travado: d.travado, rota: d.rota, splash: d.splash };
-  const montarHeroi = (h, velho) => {
-    if (!velho || velho.splash !== dh.splash) {
-      const fundo = el("div", "fundo");
-      const antigos = [...h.querySelectorAll(".fundo")];
-      h.prepend(fundo);
-      carregar(dh.splash).then(uri => {
-        if (!uri) return;
-        fundo.style.backgroundImage = `url("${uri}")`;
-        quadro().then(() => { fundo.classList.add("on"); antigos.forEach(a => { a.classList.add("velho"); setTimeout(() => a.remove(), 900); }); });
-      });
-    }
-    let txt = h.querySelector(".txt");
-    if (!txt) { txt = el("div", "txt"); txt.append(el("span", "rota"), el("h1"), el("div", "sub")); h.appendChild(txt); }
-    txt.querySelector(".rota").textContent = NOMES_ROTA[dh.rota] ?? dh.rota;
-    const h1 = txt.querySelector("h1"), sb = txt.querySelector(".sub");
-    if (h1.textContent !== dh.quem) { h1.textContent = dh.quem; if (velho) { h1.classList.remove("troca"); void h1.offsetWidth; h1.classList.add("troca"); } }
-    if (sb.textContent !== dh.sub) { sb.textContent = dh.sub; if (velho) { sb.classList.remove("troca"); void sb.offsetWidth; sb.classList.add("troca"); } }
-    sb.classList.toggle("travado", !!dh.travado);
-    if (velho && dh.travado && !velho.travado) {         // acabou de travar
-      h.classList.remove("travou"); void h.offsetWidth; h.classList.add("travou");
-      setTimeout(() => h.classList.remove("travou"), 1000);
-    }
-    h._dados = dh;
-  };
-  secoes.push({
-    chave: "heroi", retrato: retrato(dh),
-    criar: () => { const h = el("div", "heroi"); montarHeroi(h, null); return h; },
-    atualizar: h => montarHeroi(h, h._dados),
-  });
-
   // times
   const dt = { time: d.time, inimigos: d.inimigos, banidos: d.banidos };
   secoes.push({ chave: "times", retrato: retrato(dt), criar: () => {
-    const t = el("section", "times");
-    const linha = (rot, lista, marcarNovos) => {
-      const l = el("div", "linha-time");
-      l.appendChild(el("span", "rot", rot));
-      lista.concat(Array(5).fill({})).slice(0, 5).forEach(p => {
-        let cls = (p.eu ? "eu" : "") + (p.nome && p.travado === false ? " hover" : "");
-        if (marcarNovos && p.nome && !inimigosAntes.includes(p.nome) && inimigosAntes.length + 1 > 0 && antes.tela === "selecao") cls += " novo";
-        l.appendChild(icone(p, 38, cls));
+    const t = el("section", "times-lista");
+    const bloco = (rot, lista, inimigo) => {
+      const b = el("div", "time-bloco " + (inimigo ? "deles" : "nosso"));
+      b.appendChild(el("h3", null, rot));
+      lista.concat(Array(5).fill({})).slice(0, 5).forEach((p, n) => {
+        const l = el("div", "jog" + (p.eu ? " eu" : "") + (p.nome ? "" : " vazio"));
+        l.style.animationDelay = (n * 0.04) + "s";
+        let cls = p.nome && p.travado === false ? "hover" : "";
+        if (inimigo && p.nome && !inimigosAntes.includes(p.nome) && antes.tela === "selecao") cls += " novo";
+        l.appendChild(icone(p, 34, cls));
+        const tx = el("div");
+        tx.appendChild(el("b", null, p.nome || (inimigo ? "Escolhendo…" : "—")));
+        tx.appendChild(el("small", null, p.eu ? "Você" : !p.nome ? "" : p.travado === false ? "Mostrando" : "Travado"));
+        l.appendChild(tx);
+        b.appendChild(l);
       });
-      return l;
+      return b;
     };
-    t.appendChild(linha("Seu time", d.time));
-    t.appendChild(linha("Inimigos", d.inimigos, true));
+    t.appendChild(bloco("Seu time", d.time, false));
+    t.appendChild(bloco("Inimigos", d.inimigos, true));
     inimigosAntes = d.inimigos.map(i => i.nome).filter(Boolean);
     if (d.banidos.length) {
-      const b = el("div", "linha-time");
-      b.appendChild(el("span", "rot", "Banidos"));
+      const b = el("div", "time-bloco");
+      b.appendChild(el("h3", null, "Banidos"));
       const bans = el("div", "bans");
-      d.banidos.slice(0, 10).forEach(x => bans.appendChild(icone(x, 22)));
+      d.banidos.slice(0, 10).forEach(x => bans.appendChild(icone(x, 26, "risca-fixa")));
       b.appendChild(bans);
       t.appendChild(b);
     }
     return t;
   } });
 
+  const deitado = document.body.classList.contains("largo");
   // leitura do draft
-  if (d.draft && (d.draft.meu || d.draft.ini))
+  if (!deitado && d.draft && (d.draft.meu || d.draft.ini))
     secoes.push({ chave: "draft", retrato: retrato(d.draft), criar: () => cardDraft(d.draft) });
 
-  // cabeça 1: banir
+  // ===== por etapas: Ban · Pick · Build, e um palco com uma coisa por vez
   const banAgora = !!d.ban.feito && !(antes.ban && antes.ban.feito);
-  secoes.push({ chave: "ban", retrato: retrato([d.ban, eBan]), criar: () => {
-    const cb = cabecaCard("ban", d.ban.feito ? "Seu ban" : "Banir", eBan === "ativa");
-    if (d.ban.feito) cb.appendChild(destaque(d.ban.feito, "Fora do jogo", 56, banAgora ? "risca" : "risca-fixa"));
-    else if (d.ban.sugestao) {
-      const de = destaque(d.ban.sugestao, "A maior ameaça livre da sua lista");
-      de.classList.add("vivo");
-      cb.appendChild(de);
-      if (d.ban.outras.length) {
-        const a = el("div", "alternativas");
-        a.appendChild(el("span", null, "Se já sumir:"));
-        d.ban.outras.forEach(o => a.appendChild(icone(o, 26)));
-        cb.appendChild(a);
-      }
-    } else cb.appendChild(el("p", "vazio-txt", "Sua lista de bans para essa rota está vazia. Adicione no meus_matchups.json."));
-    return cb;
+  const auto = eBan === "ativa" && d.ban.sugestao ? "ban" : "pick";
+  if (auto !== etapaAuto) { etapaAuto = auto; etapaVista = null; }
+  const etapa = etapaVista || auto;
+  const banNome = d.ban.feito ? (d.ban.feito.nome || d.ban.feito) : null;
+  secoes.push({ chave: "etapas", retrato: retrato([etapa, eBan, ePick, banNome, d.travado, !!d.build]), criar: () => {
+    const nav = el("nav", "etapas duas");
+    nav.setAttribute("aria-label", "Etapas da seleção");
+    const pil = el("span", "etapa-pilula"); nav.appendChild(pil);
+    [["ban", banNome ? "✓ Ban: " + banNome : "Banir", eBan], ["pick", d.travado && d.eu ? "✓ Pick: " + d.eu : "Escolher", ePick]].forEach(([k, rot, est]) => {
+      const b = el("button", "etapa " + (est || "") + (k === etapa ? " on" : ""), rot);
+      if (k === "build" && !d.build) b.disabled = true;
+      b.onclick = () => { etapaVista = k; ultimo = ""; ciclo(true); };
+      nav.appendChild(b);
+    });
+    quadro().then(() => { const on = nav.querySelector(".etapa.on"); if (on) { pil.style.left = on.offsetLeft + "px"; pil.style.width = on.offsetWidth + "px"; } });
+    return nav;
   } });
 
-  // cabeça 2: pegar
-  secoes.push({ chave: "pick", retrato: retrato([d.picks, d.travado, ePick]), criar: () => {
-    const cp = cabecaCard("pick", d.travado ? "Seu pick" : "Pegar", ePick === "ativa");
-    if (d.picks.length) {
-      cp.appendChild(destaque(d.picks[0], d.picks[0].motivo));
-      if (d.picks.length > 1) {
-        const a = el("div", "alternativas");
-        a.appendChild(el("span", null, "Também serve:"));
-        d.picks.slice(1, 4).forEach(o => a.appendChild(icone(o, 26)));
-        cp.appendChild(a);
-      }
-    } else cp.appendChild(el("p", "vazio-txt", "Nenhum campeão do seu pool para essa rota."));
-    return cp;
-  } });
-
-  // cabeça 3: build
   if (d.build) secoes.push({ chave: "build", retrato: retrato([d.build, d.build_monos, d.fonte, d.importacao, d.travado, d.ajustes]), criar: () => cardBuild(d) });
+  {
+    const ehBan = etapa === "ban";
+    const alvo = ehBan ? (banNome ? { nome: banNome, icone: (d.ban.feito && d.ban.feito.icone) } : (d.ban.sugestao ? (typeof d.ban.sugestao === "string" ? { nome: d.ban.sugestao } : d.ban.sugestao) : null))
+      : (d.travado && d.eu ? Object.assign({ nome: d.eu }, d.picks.find(p => p.nome === d.eu) || {}) : d.picks[0]);
+    const vez = ehBan ? eBan === "ativa" : ePick === "ativa";
+    const feito = ehBan ? !!banNome : d.travado;
+    secoes.push({ chave: "palco", retrato: retrato([etapa, alvo, feito, vez, d.splash, d.rota, ehBan ? d.ban.outras : d.picks.slice(1, 4)]), criar: () => {
+      const pc = el("section", "palco " + (ehBan ? "de-ban" : "de-pick") + (feito ? " feito" : "") + (vez ? " vez" : ""));
+      const fundo = el("div", "palco-fundo"); pc.appendChild(fundo);
+      if (!ehBan && d.splash) carregar(d.splash).then(uri => { if (uri) { fundo.style.backgroundImage = `url("${uri}")`; fundo.classList.add("on"); } });
+      if (!alvo) {
+        pc.appendChild(el("p", "palco-vazio", ehBan ? "Sua lista de bans para essa rota está vazia. Adicione em Seus matchups." : "Nenhum campeão do seu pool para essa rota."));
+        return pc;
+      }
+      if (!ehBan && alvo.nota != null) {
+        const r = 26, circ = 2 * Math.PI * r;
+        const nota = el("div", "palco-nota");
+        nota.innerHTML = `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" class="f"/><circle cx="32" cy="32" r="${r}" class="v" stroke-dasharray="${circ}" stroke-dashoffset="${circ}"/></svg><b>${alvo.nota.toFixed(1)}</b><small>nota</small>`;
+        pc.appendChild(nota);
+        quadro().then(() => nota.querySelector(".v").style.strokeDashoffset = circ * (1 - alvo.nota / 10));
+      }
+      const ret = icone(alvo, 112, "retrato" + (ehBan && feito ? (banAgora ? " risca" : " risca-fixa") : ""));
+      pc.appendChild(ret);
+      pc.appendChild(el("h1", "palco-nome", alvo.nome));
+      const rota = NOMES_ROTA[d.rota] ?? "";
+      pc.appendChild(el("p", "palco-sub", ehBan ? (feito ? "Banido · fora do jogo" : "Maior ameaça livre da sua lista")
+        : (d.travado ? `${rota} · travado. Boa partida!` : `${rota ? rota + " · " : ""}melhor pick para você agora`)));
+      const chips = el("div", "palco-chips");
+      if (!ehBan) {
+        (alvo.motivos || (alvo.motivo ? [alvo.motivo] : [])).slice(0, deitado ? 1 : 2).forEach(m => chips.appendChild(el("span", null, m)));
+        if (alvo.escala) chips.appendChild(el("span", "fase", { cedo: "Forte no começo", meio: "Forte no meio", tarde: "Forte no fim" }[alvo.escala]));
+      } else if (!feito) chips.appendChild(el("span", null, "Ninguém do seu time está mostrando ele"));
+      const contra = !ehBan && d.historico && d.historico.contra && d.historico.contra[0];
+      if (contra) chips.appendChild(el("span", contra.v >= contra.d ? "bom" : "ruim", `Você x ${contra.nome}: ${contra.v}V ${contra.d}D`));
+      [...chips.children].forEach((c, n) => c.style.animationDelay = (.15 + n * .07) + "s");
+      if (chips.children.length) pc.appendChild(chips);
+      return pc;
+    } });
+
+    const outras = ehBan ? (feito ? [] : (d.ban.outras || []).map(o => typeof o === "string" ? { nome: o } : o)) : (d.travado ? [] : d.picks.slice(1, 4));
+    if (outras.length) secoes.push({ chave: "outras", retrato: retrato([etapa, outras]), criar: () => {
+      const box = el("section", "outras-opcoes");
+      const cab = el("div", "outras-cab"); cab.append(el("span", null, ehBan ? "Se ele já sumir" : "Outras opções"), el("span", null, ehBan ? "" : "nota"));
+      box.appendChild(cab);
+      const g = el("div", "outras-grade");
+      outras.forEach((o, n) => {
+        const b = el("div", "outra-op"); b.style.animationDelay = (n * .06) + "s";
+        b.appendChild(icone(o, 32));
+        const t = el("div"); t.appendChild(el("b", null, o.nome)); if (o.nota != null) t.appendChild(el("small", null, o.nota.toFixed(1)));
+        b.appendChild(t); g.appendChild(b);
+      });
+      box.appendChild(g);
+      return box;
+    } });
+
+    if (vez && !feito && alvo) secoes.push({ chave: "marcar", retrato: retrato([etapa, alvo.nome]), criar: () => {
+      const bt = el("button", "btn-marcar", `Marcar ${alvo.nome} no cliente`);
+      bt.onclick = async () => {
+        bt.disabled = true; bt.textContent = "Marcando…";
+        const r = await api().marcar_campeao(ehBan ? "ban" : "pick", alvo.nome);
+        if (r) { toast("erro", r); bt.disabled = false; bt.textContent = `Marcar ${alvo.nome} no cliente`; }
+        else { bt.classList.add("ok"); bt.textContent = `✓ ${alvo.nome} marcado`; }
+      };
+      return bt;
+    } });
+  }
 
   // histórico
-  if (d.historico) secoes.push({ chave: "hist", retrato: retrato(d.historico), criar: () => cardHistorico(d) });
+  if (!deitado && d.historico) secoes.push({ chave: "hist", retrato: retrato(d.historico), criar: () => cardHistorico(d) });
+  // ordem: o que decidir agora primeiro, a leitura dos times depois
+  const ordem = ["aviso", "etapas", "palco", "outras", "marcar", "build", "times", "hist", "draft"];
+  secoes.sort((a, b) => (ordem.indexOf(a.chave) + 99) % 99 - (ordem.indexOf(b.chave) + 99) % 99);
   return secoes;
 }
 
@@ -931,35 +1297,41 @@ function cardBuild(d) {
 
 function linhaItens(c, itens, comUso) {
   if (!itens.length) return;
-  const it = el("div", "itens");
-  itens.slice(0, 7).forEach((i, n) => {
-    if (n) it.appendChild(el("span", "seta", "›"));
-    const box = el("div", "item");
-    box.style.animationDelay = (n * 0.06) + "s";
-    box.appendChild(icone(i, 38));
-    if (comUso && i.uso) { const u = el("div", "uso"); const x = el("i"); x.style.width = i.uso + "%"; x.style.animationDelay = (0.2 + n * 0.06) + "s"; u.appendChild(x); box.appendChild(u); }
-    it.appendChild(box);
+  c.appendChild(el("div", "rot-build", "Itens, na ordem de compra"));
+  const lista = el("ol", "lista-itens");
+  itens.slice(0, 6).forEach((i, n) => {
+    const li = el("li");
+    li.style.animationDelay = (n * 0.05) + "s";
+    li.appendChild(el("span", "num", String(n + 1)));
+    li.appendChild(icone(i, 30));
+    li.appendChild(el("span", "nome-item", i.nome));
+    if (comUso && i.uso) {
+      const u = el("span", "uso-item");
+      const barra = el("span", "uso-barra"); const x = el("i"); barra.appendChild(x);
+      u.append(barra, el("b", null, i.uso + "%"));
+      li.appendChild(u);
+      quadro().then(() => x.style.width = i.uso + "%");
+    }
+    lista.appendChild(li);
   });
-  c.appendChild(it);
-  c.appendChild(el("div", "item-nomes", itens.map(i => i.nome).join(", ")));
+  c.appendChild(lista);
 }
 
 function linhaRunas(c, runas, feiticos) {
   if (!runas.length && !feiticos.length) return;
-  const r = el("div", "runas");
+  c.appendChild(el("div", "rot-build", "Runas e feitiços"));
+  const r = el("div", "bloco-runas");
   if (runas.length) {
-    const chave = el("div", "chave");
-    chave.appendChild(icone(runas[0], 44, "redondo"));
-    chave.appendChild(el("b", null, runas[0].nome));
+    const chave = el("div", "runa-chave");
+    chave.appendChild(icone(runas[0], 42, "redondo"));
+    const t = el("div"); t.appendChild(el("b", null, runas[0].nome)); t.appendChild(el("small", null, "Runa principal")); chave.appendChild(t);
     r.appendChild(chave);
-    const resto = el("div", "resto");
-    runas.slice(1).forEach((x, n) => { const ic = icone(x, 24, "redondo"); ic.style.animationDelay = (0.15 + n * 0.05) + "s"; resto.appendChild(ic); });
+    const resto = el("div", "runas-resto");
+    runas.slice(1).forEach((x, n) => { const ic = icone(x, 26, "redondo"); ic.style.animationDelay = (0.15 + n * 0.05) + "s"; resto.appendChild(ic); });
+    if (feiticos.length) { const f = el("span", "sep-runas"); resto.appendChild(f); feiticos.forEach(x => resto.appendChild(icone(x, 26))); }
     r.appendChild(resto);
-  }
-  if (feiticos.length) {
-    const f = el("div", "feiticos");
-    feiticos.forEach(x => f.appendChild(icone(x, 28)));
-    r.appendChild(f);
+  } else if (feiticos.length) {
+    const resto = el("div", "runas-resto"); feiticos.forEach(x => resto.appendChild(icone(x, 28))); r.appendChild(resto);
   }
   c.appendChild(r);
 }
@@ -1138,13 +1510,40 @@ async function desenhar(d) {
   }
   ultimaTela = tipoTela;
   if (primeira) { inimigosAntes = []; tela.scrollTop = 0; }
-  reconciliar(tela, d.tela === "selecao" ? secoesSelecao(d) : secoesFora(d), primeira);
+  const largo = tipoTela === "selecao";
+  if (largo !== document.body.classList.contains("largo")) {
+    document.body.classList.toggle("largo", largo);
+    try { api().modo_janela && api().modo_janela(largo ? "largo" : "fino"); } catch (e) {}
+    tela.replaceChildren();
+  }
+  if (largo) desenharColunas(tela, secoesSelecao(d), primeira);
+  else reconciliar(tela, secoesFora(d), primeira);
   antes = d;
 }
 
+// seleção deitada: três colunas (times · decisão · build)
+const COLUNA = { times: "esq", draft: "esq", build: "dir" };
+function desenharColunas(tela, secoes, primeira) {
+  let cols = tela.querySelector(":scope > .colunas");
+  if (!cols) {
+    tela.replaceChildren();
+    cols = el("div", "colunas");
+    ["esq", "centro", "dir"].forEach(k => { const c = el("div", "coluna " + k); c.id = "col-" + k; cols.appendChild(c); });
+    tela.appendChild(cols);
+    primeira = true;
+  }
+  ["esq", "centro", "dir"].forEach(k =>
+    reconciliar(document.getElementById("col-" + k), secoes.filter(x => (COLUNA[x.chave] || "centro") === k), primeira));
+}
+
 async function ciclo(umaVez) {
-  try { await desenhar(await api().estado()); }
-  catch (e) { await desenhar({ tela: "erro", mensagem: String(e) }); }
+  if (window.__MODO_CONFIG) return;     // a janela de configurações não acompanha o cliente
+  try {
+    const d = await comPrazo(api().estado(), 12000, null);
+    if (d) await desenhar(d);
+  } catch (e) {
+    try { await desenhar({ tela: "erro", mensagem: String(e) }); } catch (e2) { console.error(e2); }
+  }
   if (umaVez === true) return;
   document.getElementById("hora").textContent = window.pywebview ? "" : "Modo demonstração";
   setTimeout(ciclo, 1500);
@@ -1313,14 +1712,159 @@ document.addEventListener("mouseover", e => {
   dica.classList.add("on");
 });
 
+
+// ===================================================================== janela de configurações
+const SECOES_CFG = {
+  "Fila": ["Aceitar a partida quando ela for encontrada", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  "Build": ["Runas e itens mandados para o cliente", '<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>'],
+  "Seleção automática": ["Banir, escolher e confirmar na sua vez", '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],
+  "Monos": ["Jogadores que você quer copiar", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'],
+  "Histórico": ["Suas partidas antigas", '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>'],
+  "Replay": ["Ver o replay na hora das suas mortes", '<polygon points="6 4 20 12 6 20 6 4"/>'],
+  "Discord": ["Seu status para os amigos", '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>'],
+  "Durante a partida": ["Atalho para abrir o Hydra por cima do jogo", '<rect x="2" y="6" width="20" height="12" rx="3"/><path d="M7 12h4M9 10v4M15 11h.01M18 13h.01"/>'],
+  "Visual Hydra no cliente": ["A cara do seu cliente", '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-7.9-9-7.9z"/>'],
+  "Versão": ["Atualizações do Hydra", '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>'],
+  "Seus matchups": ["Pool, bans e dicas por rota", '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'],
+};
+const NOME_CURTO = { "Visual Hydra no cliente": "Visual" };
+let secaoCfg = null;
+
+async function entrarModoConfig(secao, campeao) {
+  if (document.body.classList.contains("modo-config")) { irParaSecao(secao, campeao); return; }
+  window.__MODO_CONFIG = true;
+  document.body.classList.add("modo-config");
+  document.getElementById("painel")?.remove();
+  const emb = document.querySelector(".logo svg, header svg");
+  const w = el("div"); w.id = "cfgw";
+  w.innerHTML = `<aside class="cfgw-nav"><div class="cfgw-logo pywebview-drag-region"></div><nav id="cfgw-lista" aria-label="Seções"></nav><div class="cfgw-rodape" id="cfgw-versao"></div></aside>
+    <main class="cfgw-main"><header class="cfgw-cab pywebview-drag-region"><div><h1 id="cfgw-titulo"></h1><p id="cfgw-sub"></p></div>
+    <span class="salvo" id="cfgw-salvo" aria-live="polite">✓ Salvo</span><button class="cfgw-x" id="cfgw-fechar" aria-label="Fechar configurações">✕</button></header><div class="cfgw-corpo" id="painel-corpo"></div></main>`;
+  document.body.appendChild(w);
+  const logo = w.querySelector(".cfgw-logo");
+  if (emb) logo.appendChild(emb.cloneNode(true));
+  logo.appendChild(el("span", null, "Configurações"));
+  document.getElementById("cfgw-fechar").onclick = () => {
+    document.body.classList.add("saindo");
+    setTimeout(() => window.pywebview ? api().fechar_configuracoes() : document.body.classList.remove("saindo"), MOVIMENTO ? 200 : 0);
+  };
+  try { const v = await api().versao(); document.getElementById("cfgw-versao").textContent = "Hydra " + (v.versao || v.atual || v || ""); } catch (e) {}
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.querySelector(".ov")) document.getElementById("cfgw-fechar").click(); });
+  await montarPainel(campeao);
+  irParaSecao(secao, campeao);
+}
+
+let salvoTempo = null;
+function avisarSalvo() {
+  const s = document.getElementById("cfgw-salvo"); if (!s) return;
+  s.classList.remove("on"); void s.offsetWidth; s.classList.add("on");
+  clearTimeout(salvoTempo); salvoTempo = setTimeout(() => s.classList.remove("on"), 1600);
+}
+
+function moverMarcador() {
+  const lista = document.getElementById("cfgw-lista"), on = lista && lista.querySelector("button.on");
+  const m = lista && lista.querySelector(".marcador");
+  if (!on || !m) return;
+  m.style.top = on.offsetTop + "px"; m.style.height = on.offsetHeight + "px";
+}
+
+function montarNavConfig() {
+  const lista = document.getElementById("cfgw-lista");
+  lista.replaceChildren(el("span", "marcador"));
+  document.querySelectorAll("#painel-corpo .secao").forEach((sec, i) => {
+    const h = sec.querySelector("h3"); if (!h) return;
+    const nome = h.textContent;
+    sec.dataset.nome = nome;
+    const [sub, svg] = SECOES_CFG[nome] || ["", '<circle cx="12" cy="12" r="3"/>'];
+    const b = el("button");
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${NOME_CURTO[nome] || nome}</span>`;
+    b.dataset.nome = nome;
+    b.onclick = () => mostrarSecaoCfg(nome);
+    lista.appendChild(b);
+  });
+}
+
+function mostrarSecaoCfg(nome) {
+  const secoes = [...document.querySelectorAll("#painel-corpo .secao")];
+  if (!secoes.length) return;
+  const alvo = secoes.find(s => s.dataset.nome === nome) || secoes[0];
+  secaoCfg = alvo.dataset.nome;
+  secoes.forEach(s => { s.hidden = s !== alvo; });
+  alvo.classList.remove("entra-cfg"); void alvo.offsetWidth; alvo.classList.add("entra-cfg");
+  document.querySelectorAll("#cfgw-lista button").forEach(b => b.classList.toggle("on", b.dataset.nome === secaoCfg));
+  moverMarcador();
+  const cab = document.querySelector(".cfgw-cab"); cab.classList.remove("troca"); void cab.offsetWidth; cab.classList.add("troca");
+  document.getElementById("cfgw-titulo").textContent = NOME_CURTO[secaoCfg] || secaoCfg;
+  document.getElementById("cfgw-sub").textContent = (SECOES_CFG[secaoCfg] || [""])[0];
+  document.getElementById("painel-corpo").scrollTop = 0;
+}
+
+function irParaSecao(secao, campeao) {
+  const mapa = { auto: "Seleção automática", monos: "Monos", replay: "Replay", partida: "Durante a partida", fila: "Fila", build: "Build" };
+  mostrarSecaoCfg(mapa[secao] || secaoCfg || "Fila");
+  if (campeao) { const c = document.querySelector("#sec-monos input"); if (c) { c.value = campeao; c.focus(); } }
+}
+
 // ===================================================================== painel de configurações
 const painel = document.getElementById("painel");
 async function abrirPainel(foco, campeao) {
+  if (window.pywebview && !window.__MODO_CONFIG && api().abrir_configuracoes) {
+    try { await api().abrir_configuracoes(foco || null, campeao || null); return; } catch (e) {}
+  }
   await montarPainel(campeao);
   painel.classList.add("on"); painel.setAttribute("aria-hidden", "false");
   if (foco === "monos") setTimeout(() => document.getElementById("sec-monos").scrollIntoView({ behavior: "smooth" }), 250);
 }
 function fecharPainel() { painel.classList.remove("on"); painel.setAttribute("aria-hidden", "true"); }
+
+function listaCampeoes(titulo, sub, chave, lista, todos, set, tipo) {
+  const box = el("div", "lista-camps " + tipo);
+  const cab = el("div", "lc-cab");
+  const tx = el("div"); tx.appendChild(el("b", null, titulo)); tx.appendChild(el("small", null, sub));
+  cab.appendChild(tx); box.appendChild(cab);
+  const chips = el("div", "lc-chips");
+  const salvar = () => set(chave, lista.slice());
+  const desenhar = () => {
+    chips.replaceChildren();
+    if (!lista.length) chips.appendChild(el("span", "lc-vazio", tipo === "pick" ? "Nenhum ainda. Adicione o seu main." : "Nenhum ainda. Adicione quem mais te incomoda."));
+    lista.forEach((nome, i) => {
+      const c = el("span", "lc-chip");
+      c.style.animationDelay = (i * 0.04) + "s";
+      c.appendChild(el("b", "lc-ord", String(i + 1)));
+      c.appendChild(icone({ nome }, 24));
+      c.appendChild(el("span", "lc-nome", nome));
+      if (i > 0) {
+        const up = el("button", "lc-bt", "↑"); up.setAttribute("aria-label", "Subir " + nome);
+        up.onclick = () => { [lista[i - 1], lista[i]] = [lista[i], lista[i - 1]]; desenhar(); salvar(); };
+        c.appendChild(up);
+      }
+      const x = el("button", "lc-bt", "✕"); x.setAttribute("aria-label", "Tirar " + nome);
+      x.onclick = () => { lista.splice(i, 1); desenhar(); salvar(); };
+      c.appendChild(x);
+      chips.appendChild(c);
+    });
+    entrada.disabled = lista.length >= 5;
+    entrada.placeholder = lista.length >= 5 ? "Máximo de 5" : "Digite o campeão";
+  };
+  const dl = el("datalist"); dl.id = "dl-" + chave;
+  todos.forEach(n => { const o = el("option"); o.value = n; dl.appendChild(o); });
+  const campo = el("div", "campo");
+  const entrada = el("input"); entrada.setAttribute("list", dl.id); entrada.setAttribute("aria-label", titulo);
+  const add = el("button", "btn", "Adicionar");
+  const erro = el("div", "erro-campo");
+  const adicionar = () => {
+    const v = entrada.value.trim(); if (!v) return;
+    const certo = todos.find(n => n.toLowerCase() === v.toLowerCase()) || (todos.length ? null : v);
+    if (!certo) { erro.textContent = "Não achei esse campeão. Escolha da lista."; return; }
+    if (lista.some(n => n.toLowerCase() === certo.toLowerCase())) { erro.textContent = certo + " já está na lista."; return; }
+    erro.textContent = ""; lista.push(certo); entrada.value = ""; desenhar(); salvar(); entrada.focus();
+  };
+  add.onclick = adicionar; entrada.onkeydown = e => { if (e.key === "Enter") adicionar(); };
+  campo.append(entrada, add);
+  box.append(chips, dl, campo, erro);
+  desenhar();
+  return box;
+}
 
 function opcaoChave(rotulo, sub, ligado, aoMudar) {
   const o = el("button", "opcao");
@@ -1336,7 +1880,7 @@ async function montarPainel(campeaoSugerido) {
   const cfg = await api().obter_config();
   const corpo = document.getElementById("painel-corpo");
   corpo.replaceChildren();
-  const set = (k, v) => api().definir_config(k, v);
+  const set = (k, v) => Promise.resolve(api().definir_config(k, v)).then(r => { if (window.__MODO_CONFIG && r !== false) avisarSalvo(); return r; });
 
   const s1 = el("div", "secao");
   s1.appendChild(el("h3", null, "Fila"));
@@ -1365,6 +1909,25 @@ async function montarPainel(campeaoSugerido) {
   });
   s2.appendChild(seg);
   corpo.appendChild(s2);
+
+  const sAuto = el("div", "secao");
+  sAuto.appendChild(el("h3", null, "Seleção automática"));
+  sAuto.appendChild(el("p", null, "Deixe escolhido antes da fila: com quem você vai jogar e quem vai banir. Na sua vez, eu marco o primeiro da lista que estiver livre. Se você marcar outro na mão, eu não troco."));
+  const todosCamps = await api().campeoes().catch(() => []) || [];
+  sAuto.appendChild(listaCampeoes("Vou jogar com", "Em ordem: se o 1º for banido ou pego, vai o 2º", "auto_pick_lista", cfg.auto_pick_lista || [], todosCamps, set, "pick"));
+  sAuto.appendChild(listaCampeoes("Vou banir", "Em ordem: se o 1º já tiver saído, vai o 2º", "auto_ban_lista", cfg.auto_ban_lista || [], todosCamps, set, "ban"));
+  sAuto.appendChild(opcaoChave("Banir sozinho", "Marca o primeiro livre da lista \"Vou banir\"", !!cfg.auto_banir, v => set("auto_banir", v)));
+  sAuto.appendChild(opcaoChave("Escolher o campeão sozinho", "Marca o primeiro livre da lista \"Vou jogar com\". Já mostra ele na fase de planejamento", !!cfg.auto_escolher, v => set("auto_escolher", v)));
+  sAuto.appendChild(opcaoChave("Se nenhum da lista estiver livre, usar a sugestão do Hydra", "Senão, eu não marco nada e deixo com você", cfg.auto_usar_sugestao !== false, v => set("auto_usar_sugestao", v)));
+  sAuto.appendChild(opcaoChave("Confirmar sozinho", "Trava o que estiver marcado (o meu ou o seu) perto do fim do tempo", !!cfg.auto_confirmar, v => set("auto_confirmar", v)));
+  const oc = el("div", "opcao");
+  const lc = el("span", null, "Confirmar quando faltarem"); const sc = el("small", null, (cfg.confirmar_com || 8) + " segundos para o fim da sua vez"); lc.appendChild(sc);
+  const rc = el("input"); rc.type = "range"; rc.min = 3; rc.max = 25; rc.step = 1; rc.value = cfg.confirmar_com || 8;
+  rc.setAttribute("aria-label", "Segundos antes de confirmar");
+  rc.oninput = () => sc.textContent = rc.value + " segundos para o fim da sua vez";
+  rc.onchange = () => set("confirmar_com", +rc.value);
+  oc.append(lc, rc); sAuto.appendChild(oc);
+  corpo.appendChild(sAuto);
 
   const s3 = el("div", "secao"); s3.id = "sec-monos";
   s3.appendChild(el("h3", null, "Monos"));
@@ -1418,6 +1981,37 @@ async function montarPainel(campeaoSugerido) {
   s6.appendChild(br);
   corpo.appendChild(s6);
 
+  const s9 = el("div", "secao");
+  s9.appendChild(el("h3", null, "Discord"));
+  s9.appendChild(opcaoChave("Mostrar \"Jogando Hydra\" no meu perfil", "Seus amigos veem a fase do draft e o campeão. Precisa do Discord aberto no PC.", cfg.status_discord !== false, v => set("status_discord", v)));
+  corpo.appendChild(s9);
+
+  const s10 = el("div", "secao");
+  s10.appendChild(el("h3", null, "Durante a partida"));
+  s10.appendChild(opcaoChave("Mostrar e esconder com um atalho", "Só funciona da seleção de campeões até o fim da partida", cfg.atalho_ligado !== false, v => set("atalho_ligado", v)));
+  const oAt = el("div", "opcao");
+  const lAt = el("span", null, "Teclas do atalho"); const sAt = el("small", null, "Clique e aperte a combinação"); lAt.appendChild(sAt);
+  const bAt = el("button", "btn atalho-bt", cfg.atalho_partida || "Ctrl+Tab");
+  bAt.setAttribute("aria-label", "Mudar atalho");
+  bAt.onclick = () => {
+    bAt.textContent = "Aperte as teclas…"; bAt.classList.add("ouvindo");
+    const ouvir = async e => {
+      e.preventDefault(); e.stopPropagation();
+      if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
+      const fim = () => { document.removeEventListener("keydown", ouvir, true); bAt.classList.remove("ouvindo"); };
+      if (e.key === "Escape") { fim(); bAt.textContent = cfg.atalho_partida || "Ctrl+Tab"; return; }
+      const t = []; if (e.ctrlKey) t.push("Ctrl"); if (e.altKey) t.push("Alt"); if (e.shiftKey) t.push("Shift");
+      t.push(e.key === "Tab" ? "Tab" : e.key === " " ? "Espaco" : e.key.length === 1 ? e.key.toUpperCase() : e.key);
+      const texto = t.join("+");
+      if (await set("atalho_partida", texto)) { cfg.atalho_partida = texto; fim(); bAt.textContent = texto; sAt.textContent = "Clique e aperte a combinação"; }
+      else { sAt.textContent = "Use Ctrl, Alt ou Shift + uma tecla (ou F1 a F12)"; }
+    };
+    document.addEventListener("keydown", ouvir, true);
+  };
+  oAt.append(lAt, bAt); s10.appendChild(oAt);
+  s10.appendChild(el("p", null, "Funciona em qualquer modo de exibição. Em Sem bordas, o Hydra aparece por cima do jogo. Em Tela cheia, o jogo vai para o fundo enquanto o Hydra está aberto (como no Alt+Tab) e volta sozinho quando você aperta o atalho de novo."));
+  corpo.appendChild(s10);
+
   const s7 = el("div", "secao");
   s7.appendChild(el("h3", null, "Visual Hydra no cliente"));
   s7.appendChild(el("p", null, "Coloca o seu ícone e o seu fundo de perfil mais vermelhos e o status 🔴 Hydra no chat. Eu guardo o que você usava para poder voltar."));
@@ -1458,13 +2052,34 @@ async function montarPainel(campeaoSugerido) {
   s8.appendChild(bv);
   corpo.appendChild(s8);
 
-  const s5 = el("div", "secao"); s5.style.borderBottom = "0";
+  const s5 = el("div", "secao");
   s5.appendChild(el("h3", null, "Seus matchups"));
-  s5.appendChild(el("p", null, "Bans, pool, builds e dicas por matchup ficam no meus_matchups.json."));
-  const ba = el("button", "btn", "Abrir meus_matchups.json");
+  s5.appendChild(el("p", null, "Pool, bans, builds e dicas por matchup, separados por rota."));
+  const be = el("button", "btn forte", "Editar matchups");
+  be.onclick = () => abrirEditor();
+  const ba = el("button", "btn", "Abrir o arquivo");
   ba.onclick = () => api().abrir_matchups();
-  s5.appendChild(ba);
+  const lb = el("div", "linha-botoes"); lb.append(be, ba);
+  s5.appendChild(lb);
   corpo.appendChild(s5);
+  if (window.__MODO_CONFIG) { montarNavConfig(); return; }
+  // barra de atalhos para as seções, no topo do painel
+  const nav = el("div", "nav-cfg");
+  const secoes = [...corpo.querySelectorAll(".secao")].filter(x => x.querySelector("h3"));
+  secoes.forEach(sec => {
+    const b = el("button", null, sec.querySelector("h3").textContent.replace("Visual Hydra no cliente", "Visual"));
+    b.onclick = () => sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    nav.appendChild(b);
+  });
+  corpo.prepend(nav);
+  const marcar = () => {
+    const topo = corpo.getBoundingClientRect().top + 60;
+    let ativo = 0;
+    secoes.forEach((sec, i) => { if (sec.getBoundingClientRect().top <= topo) ativo = i; });
+    nav.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === ativo));
+    const on = nav.children[ativo]; if (on) nav.scrollTo({ left: on.offsetLeft - 40, behavior: "smooth" });
+  };
+  corpo.onscroll = marcar; marcar();
 }
 
 async function desenharMonos(lista, recemAdicionado) {
@@ -1497,6 +2112,7 @@ document.getElementById("btn-atualizar").onclick = async () => {
   const r = await api().atualizar(); if (r) toast("erro", r);
 };
 document.getElementById("abrir-painel").onclick = () => abrirPainel();
+document.getElementById("discord").onclick = () => window.pywebview ? api().abrir_discord() : window.open("https://discord.gg/fNArWKVAxn", "_blank");
 document.getElementById("fechar-painel").onclick = fecharPainel;
 document.getElementById("veu").onclick = fecharPainel;
 document.addEventListener("keydown", e => { if (e.key === "Escape") fecharPainel(); });
@@ -1514,7 +2130,7 @@ const DEMO = {
   inimigos: [{ nome: "Yasuo" }, { nome: "Vi" }, {}, {}, {}],
   banidos: [{ nome: "Zed" }, { nome: "Fizz" }, { nome: "Malphite" }, { nome: "Talon" }],
   ban: { feito: { nome: "Talon" }, outras: [] },
-  picks: [{ nome: "Ahri", motivo: "Bom contra Yasuo" }],
+  picks: [{ nome: "Ahri", motivo: "Bom contra Yasuo", nota: 8.7, escala: "meio", motivos: ["Bom contra Yasuo", "60% em 97 jogos seus", "Traz dano mágico"] }, { nome: "Syndra", motivo: "Do seu pool", nota: 6.9 }],
   build: { campeao: "Ahri", contra: "Yasuo", itens: [{ nome: "Companheiro de Luden" }, { nome: "Sapatos do Feiticeiro" }, { nome: "Tormento de Liandry" }],
     runas: [{ nome: "Eletrocutar" }, { nome: "Gosto de Sangue" }], dica: "Segure o Encanto para depois da parede de vento." },
   build_monos: { campeao: "Ahri", jogos: 46, taxa: 61, jogadores: ["MonoAhri#BR1", "Raposa#KR1"],
@@ -1529,7 +2145,7 @@ const DEMO = {
   ajustes: [{ texto: "Inimigo 81% dano físico", item: { nome: "Ampulheta de Zhonya" }, ja_tinha: true }],
   historico: { contra: [{ nome: "Yasuo", v: 3, d: 5, taxa: 38, kda: 2.1, cs_min: 6.1 }], meu: { nome: "Ahri", v: 24, d: 17, taxa: 59, kda: 3.4, cs_min: 7.2 } }
 };
-let demoCfg = { aceitar_automatico: true, importar_runas: true, importar_itens: true, atraso_segundos: 2, fonte_build: "monos", build_adaptativa: true, encaixar: true, visual_ativo: false };
+let demoCfg = { auto_pick_lista: ["Ahri", "Syndra"], auto_ban_lista: ["Zed", "Yasuo"], auto_usar_sugestao: true, auto_banir: true, auto_escolher: true, auto_confirmar: false, confirmar_com: 8, atalho_ligado: true, atalho_partida: "Ctrl+Tab", aceitar_automatico: true, importar_runas: true, importar_itens: true, atraso_segundos: 2, fonte_build: "monos", build_adaptativa: true, encaixar: true, visual_ativo: false, status_discord: true };
 let demoMonos = { Ahri: ["MonoAhri#BR1", "Raposa#KR1"], Yasuo: ["Vento#BR1"] };
 const DEMO_FICHAS = {
   aliados: [{ eu: true, campeao: "Ahri", rota: "middle", jogos: 20, com_campeao: 17, taxa: 60, elo: { texto: "Platina II" }, marcas: [{ tipo: "forte", texto: "Mono Ahri" }] },
@@ -1542,12 +2158,23 @@ const DEMO_API = {
   estado: async () => Object.assign({}, DEMO, { fonte: demoCfg.fonte_build, auto: demoCfg.aceitar_automatico, atualizacao: { versao: "1.1.0", notas: "" } }),
   obter_config: async () => demoCfg,
   definir_config: async (k, v) => { demoCfg[k] = v; return true; },
-  campeoes: async () => ["Ahri", "Garen", "Yasuo", "Zed"],
+  campeoes: async () => ["Ahri", "Akali", "Annie", "Fizz", "Garen", "Katarina", "Syndra", "Talon", "Yasuo", "Zed"],
   listar_monos: async () => ({ lista: Object.entries(demoMonos).map(([c, j]) => ({ campeao: c, jogadores: j, jogos: c === "Ahri" ? 46 : null, taxa: 61 })) }),
   adicionar_mono: async (c, j) => { if (!j.includes("#")) return "Use o formato Nome#TAG"; (demoMonos[c] = demoMonos[c] || []).push(j); return null; },
   remover_mono: async (c, j) => { demoMonos[c] = demoMonos[c].filter(x => x !== j); if (!demoMonos[c].length) delete demoMonos[c]; },
   atualizar_monos: async () => null, importar_historico: async () => null, abrir_matchups: async () => null,
   assistir_morte: async () => null, status_replay: async () => false, ativar_replay: async () => null,
+  precisa_boas_vindas: async () => location.hash === "#boas-vindas",
+  concluir_boas_vindas: async () => true,
+  catalogo: async () => ({ campeoes: ["Ahri", "Akali", "Fizz", "Garen", "LeBlanc", "Lux", "Malphite", "Syndra", "Talon", "Yasuo", "Zed"],
+                           itens: ["Botas do Feiticeiro", "Capuz da Morte de Rabadon", "Companheiro de Luden", "Ampulheta de Zhonya"],
+                           runas: ["Eletrocutar", "Golpe Desleal", "Caçador Supremo", "Transcendência"] }),
+  obter_matchups: async () => ({ meu_pool: { middle: ["Ahri", "Syndra"] }, bans: { middle: ["Zed", "Fizz", "Talon"] },
+    builds: { Ahri: { itens: ["Companheiro de Luden", "Botas do Feiticeiro", "Capuz da Morte de Rabadon"], runas: ["Eletrocutar", "Golpe Desleal"], dica: "Pressione cedo com o Q." } },
+    matchups: { middle: { Yasuo: { pick: "Ahri", dica: "Segure o Encanto para depois da parede de vento.", banir: false } } } }),
+  salvar_matchups: async () => null,
+  marcar_campeao: async () => null,
+  modo_janela: async () => null,
   visual_candidatos: async () => {
     const cor = (c1, c2) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/></svg>`);
     const paleta = [["#1d4ed8", "#0b1020"], ["#d7263d", "#3a0508"], ["#16a34a", "#052e16"], ["#ff3b3b", "#ffb347"], ["#9333ea", "#1e0b33"], ["#b91c1c", "#111"], ["#e5e7eb", "#6b7280"], ["#f97316", "#7c2d12"]];
@@ -1559,11 +2186,317 @@ const DEMO_API = {
   restaurar_visual: async () => { demoCfg.visual_ativo = false; return null; },
 };
 
+// ===================================================================== primeira abertura
+const ROTAS_UI = [["top", "Top", "🛡️"], ["jungle", "Selva", "🌿"], ["middle", "Mid", "✨"], ["bottom", "Atirador", "🏹"], ["utility", "Suporte", "💖"]];
+
+async function talvezBoasVindas() {
+  try { if (await api().precisa_boas_vindas()) abrirBoasVindas(); } catch (e) {}
+}
+
+async function abrirBoasVindas() {
+  const ov = el("div", "ov"); ov.id = "ov-boas-vindas";
+  const caixa = el("div", "ov-caixa");
+  const pontos = el("div", "ov-pontos");
+  for (let i = 0; i < 3; i++) pontos.appendChild(el("span"));
+  const palco = el("div", "ov-palco");
+  caixa.append(pontos, palco);
+  ov.appendChild(caixa);
+  document.body.appendChild(ov);
+  requestAnimationFrame(() => ov.classList.add("on"));
+
+  const escolha = { rotas: [], main: "", aceitar: true, discord: true };
+  let catalogo = { campeoes: [] };
+  api().catalogo().then(c => catalogo = c || catalogo).catch(() => {});
+
+  const passo = (n, montar) => {
+    pontos.querySelectorAll("span").forEach((p, i) => p.classList.toggle("on", i <= n));
+    const velho = palco.firstChild;
+    const novo = el("div", "ov-passo");
+    montar(novo);
+    if (velho) { velho.classList.add("sai"); setTimeout(() => velho.remove(), 250); }
+    palco.appendChild(novo);
+  };
+
+  const passo1 = () => passo(0, p => {
+    const arte = emblemaGrande(true); arte.setAttribute("width", "130"); arte.setAttribute("height", "130");
+    p.appendChild(arte);
+    p.appendChild(el("h1", null, "Bem-vindo ao Hydra"));
+    p.appendChild(el("p", null, "Três cabeças, três decisões: quem banir, quem pegar e qual build. Vamos deixar tudo do seu jeito em menos de um minuto."));
+    const b = el("button", "btn forte grande", "Começar"); b.onclick = passo2;
+    p.appendChild(b);
+  });
+
+  const passo2 = () => passo(1, p => {
+    p.appendChild(el("h1", null, "Onde você joga?"));
+    p.appendChild(el("p", null, "Escolha até 2 rotas e o seu campeão principal."));
+    const grade = el("div", "ov-rotas");
+    ROTAS_UI.forEach(([k, nome, em]) => {
+      const b = el("button", "ov-rota" + (escolha.rotas.includes(k) ? " on" : ""));
+      b.append(el("span", "em", em), el("span", null, nome));
+      b.onclick = () => {
+        if (escolha.rotas.includes(k)) escolha.rotas = escolha.rotas.filter(x => x !== k);
+        else if (escolha.rotas.length < 2) escolha.rotas.push(k);
+        else { b.animate([{ transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "none" }], { duration: 220 }); return; }
+        b.classList.toggle("on", escolha.rotas.includes(k)); erro.textContent = "";
+      };
+      grade.appendChild(b);
+    });
+    p.appendChild(grade);
+    const dl = el("datalist"); dl.id = "ov-campeoes";
+    (catalogo.campeoes || []).forEach(n => { const o = el("option"); o.value = n; dl.appendChild(o); });
+    const campo = el("div", "campo"); campo.style.marginTop = "14px";
+    const inp = el("input"); inp.placeholder = "Seu main, ex.: Ahri"; inp.value = escolha.main; inp.setAttribute("list", "ov-campeoes");
+    inp.setAttribute("aria-label", "Seu campeão principal");
+    inp.oninput = () => { escolha.main = inp.value.trim(); erro.textContent = ""; };
+    campo.appendChild(inp); p.append(dl, campo);
+    const erro = el("div", "erro-campo"); p.appendChild(erro);
+    const nav = el("div", "ov-nav");
+    const voltar = el("button", "btn", "Voltar"); voltar.onclick = passo1;
+    const seguir = el("button", "btn forte", "Continuar");
+    seguir.onclick = () => {
+      if (!escolha.rotas.length) { erro.textContent = "Escolha pelo menos uma rota."; return; }
+      if (!escolha.main) { erro.textContent = "Escreva o seu campeão principal."; inp.focus(); return; }
+      passo3();
+    };
+    nav.append(voltar, seguir); p.appendChild(nav);
+  });
+
+  const passo3 = () => passo(2, p => {
+    p.appendChild(el("h1", null, "Toques finais"));
+    p.appendChild(el("p", null, "Dá para mudar tudo depois, na engrenagem."));
+    const lista = el("div", "ov-opcoes");
+    lista.appendChild(opcaoChave("Aceitar partida sozinho", "Com 2 segundos para você poder recusar", escolha.aceitar, v => escolha.aceitar = v));
+    lista.appendChild(opcaoChave("Mostrar \"Jogando Hydra\" no Discord", "Seus amigos veem a fase do draft e o campeão", escolha.discord, v => escolha.discord = v));
+    const rep = el("div", "opcao");
+    const t = el("span", null, "Replay das suas mortes"); t.appendChild(el("small", null, "Liga a API de replay oficial do LoL"));
+    const br = el("button", "btn", "Ligar");
+    br.onclick = async () => {
+      const r = await api().ativar_replay();
+      if (r) { toast("erro", r); return; }
+      br.textContent = "✓ Ligada"; br.disabled = true;
+    };
+    rep.append(t, br); lista.appendChild(rep);
+    p.appendChild(lista);
+    const nav = el("div", "ov-nav");
+    const voltar = el("button", "btn", "Voltar"); voltar.onclick = passo2;
+    const fim = el("button", "btn forte", "Concluir");
+    fim.onclick = async () => {
+      await api().concluir_boas_vindas(escolha.rotas, escolha.main, escolha.aceitar, escolha.discord);
+      marcarAuto(escolha.aceitar);
+      ov.classList.remove("on"); setTimeout(() => ov.remove(), 350);
+      toast("ok", `Tudo pronto. Bom jogo de ${escolha.main}!`);
+      if (window.agitarBrasas) window.agitarBrasas();
+      ultimo = ""; ciclo(true);
+    };
+    nav.append(voltar, fim); p.appendChild(nav);
+  });
+
+  passo1();
+}
+
+// ===================================================================== editor visual dos matchups
+const ROTAS_ED = [["top", "Top"], ["jungle", "Selva"], ["middle", "Mid"], ["bottom", "Atirador"], ["utility", "Suporte"]];
+
+async function abrirEditor() {
+  fecharPainel();
+  const dados = await api().obter_matchups() || {};
+  const cat = await api().catalogo().catch(() => null) || { campeoes: [], itens: [], runas: [] };
+  ["meu_pool", "bans", "builds", "matchups"].forEach(k => { if (typeof dados[k] !== "object" || !dados[k]) dados[k] = {}; });
+  let rota = (await api().obter_config().then(c => (c.rotas || [])[0]).catch(() => null)) || "middle";
+  let campeaoBuild = null, alterado = false;
+
+  const ov = el("div", "ov editor"); ov.id = "ov-editor";
+  const caixa = el("div", "ed-caixa");
+  const topo = el("header", "ed-topo");
+  topo.appendChild(el("h2", null, "Seus matchups"));
+  const fechar = el("button", "btn-j x", "✕"); fechar.setAttribute("aria-label", "Fechar editor");
+  topo.appendChild(fechar);
+  const abas = el("div", "seg ed-rotas");
+  const corpo = el("div", "ed-corpo");
+  const rodape = el("footer", "ed-rodape");
+  const estadoTxt = el("small", null, "");
+  const salvar = el("button", "btn forte", "Salvar");
+  rodape.append(estadoTxt, salvar);
+  caixa.append(topo, abas, corpo, rodape);
+  ov.appendChild(caixa);
+  document.body.appendChild(ov);
+  requestAnimationFrame(() => ov.classList.add("on"));
+
+  ["ed-campeoes", "ed-itens", "ed-runas"].forEach((id, i) => {
+    const dl = el("datalist"); dl.id = id;
+    [cat.campeoes, cat.itens, cat.runas][i].forEach(n => { const o = el("option"); o.value = n; dl.appendChild(o); });
+    caixa.appendChild(dl);
+  });
+
+  const mudou = () => { alterado = true; estadoTxt.textContent = "Alterações não salvas"; };
+  fechar.onclick = () => {
+    if (alterado && !fechar.dataset.confirma) { fechar.dataset.confirma = "1"; estadoTxt.textContent = "Tem alteração sem salvar. Clique no ✕ de novo para sair sem salvar."; return; }
+    ov.classList.remove("on"); setTimeout(() => ov.remove(), 300);
+  };
+  salvar.onclick = async () => {
+    const r = await api().salvar_matchups(dados);
+    if (r) { toast("erro", r); return; }
+    alterado = false; delete fechar.dataset.confirma; estadoTxt.textContent = "Salvo";
+    toast("ok", "Matchups salvos"); ultimo = "";
+  };
+
+  // lista de chips editável: adicionar, subir, remover
+  function chips(lista, { lista: dl, placeholder, ordenada, rotuloPrimeiro, aoMudar }) {
+    const box = el("div", "ed-chips");
+    const linha = el("div", "ed-chip-linha");
+    const desenhar = () => {
+      linha.replaceChildren();
+      if (!lista.length) linha.appendChild(el("span", "vazio-txt", "Nada ainda."));
+      lista.forEach((v, i) => {
+        const c = el("span", "chip ed-chip surge");
+        if (ordenada) c.appendChild(el("b", "ord", String(i + 1)));
+        c.appendChild(el("span", null, v));
+        if (rotuloPrimeiro && i === 0) c.appendChild(el("em", "ed-principal", rotuloPrimeiro));
+        if (ordenada && i > 0) {
+          const up = el("button", null, "↑"); up.setAttribute("aria-label", "Subir " + v);
+          up.onclick = () => { [lista[i - 1], lista[i]] = [lista[i], lista[i - 1]]; desenhar(); aoMudar(); };
+          c.appendChild(up);
+        }
+        const x = el("button", null, "✕"); x.setAttribute("aria-label", "Remover " + v);
+        x.onclick = () => { lista.splice(i, 1); desenhar(); aoMudar(); };
+        c.appendChild(x);
+        linha.appendChild(c);
+      });
+    };
+    const campo = el("div", "campo");
+    const inp = el("input"); inp.placeholder = placeholder; if (dl) inp.setAttribute("list", dl);
+    inp.setAttribute("aria-label", placeholder);
+    const add = el("button", "btn", "Adicionar");
+    const adicionar = () => {
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!lista.some(x => x.toLowerCase() === v.toLowerCase())) { lista.push(v); desenhar(); aoMudar(); }
+      inp.value = ""; inp.focus();
+    };
+    add.onclick = adicionar; inp.onkeydown = e => { if (e.key === "Enter") adicionar(); };
+    campo.append(inp, add);
+    box.append(linha, campo);
+    desenhar();
+    return box;
+  }
+
+  function secao(titulo, ajuda, conteudo) {
+    const s = el("section", "ed-secao");
+    s.appendChild(el("h3", null, titulo));
+    if (ajuda) s.appendChild(el("p", null, ajuda));
+    s.appendChild(conteudo);
+    return s;
+  }
+
+  function desenhar() {
+    abas.replaceChildren();
+    ROTAS_ED.forEach(([k, nome]) => {
+      const b = el("button", k === rota ? "on" : "", nome);
+      b.onclick = () => { rota = k; campeaoBuild = null; desenhar(); corpo.scrollTop = 0; };
+      abas.appendChild(b);
+    });
+    corpo.replaceChildren();
+    const pool = dados.meu_pool[rota] = Array.isArray(dados.meu_pool[rota]) ? dados.meu_pool[rota] : [];
+    const bans = dados.bans[rota] = Array.isArray(dados.bans[rota]) ? dados.bans[rota] : [];
+    const mus = dados.matchups[rota] = (dados.matchups[rota] && typeof dados.matchups[rota] === "object") ? dados.matchups[rota] : {};
+
+    corpo.appendChild(secao("Seu pool", "Os campeões que você joga nessa rota. O primeiro é o favorito.",
+      chips(pool, { lista: "ed-campeoes", placeholder: "Campeão", ordenada: true, aoMudar: () => { mudou(); desenharBuilds(); } })));
+    corpo.appendChild(secao("Bans", "Em ordem de prioridade. Se o primeiro já saiu, o Hydra sugere o próximo.",
+      chips(bans, { lista: "ed-campeoes", placeholder: "Campeão para banir", ordenada: true, aoMudar: mudou })));
+
+    // matchups
+    const boxMu = el("div", "ed-mus");
+    const desenharMus = () => {
+      boxMu.replaceChildren();
+      const nomes = Object.keys(mus);
+      if (!nomes.length) boxMu.appendChild(el("p", "vazio-txt", "Nenhum matchup ainda."));
+      nomes.forEach(inimigo => {
+        const m = mus[inimigo];
+        const card = el("div", "ed-mu surge");
+        const cab = el("div", "ed-mu-cab");
+        cab.appendChild(el("b", null, "Contra " + inimigo));
+        const x = el("button", "btn-j", "✕"); x.setAttribute("aria-label", "Remover matchup contra " + inimigo);
+        x.onclick = () => { delete mus[inimigo]; desenharMus(); mudou(); };
+        cab.appendChild(x);
+        card.appendChild(cab);
+        const linhaPick = el("div", "campo");
+        const pick = el("input"); pick.placeholder = "Pegar quem? ex.: Ahri"; pick.setAttribute("list", "ed-campeoes");
+        pick.value = Array.isArray(m.pick) ? m.pick.join(", ") : (m.pick || "");
+        pick.setAttribute("aria-label", "Pick contra " + inimigo);
+        pick.oninput = () => { m.pick = pick.value.trim(); mudou(); };
+        linhaPick.appendChild(pick);
+        const dica = el("textarea", "ed-dica"); dica.rows = 2; dica.placeholder = "Dica para esse matchup";
+        dica.value = m.dica || ""; dica.setAttribute("aria-label", "Dica contra " + inimigo);
+        dica.oninput = () => { m.dica = dica.value; mudou(); };
+        const banir = opcaoChave("Banir quando der", null, !!m.banir, v => { m.banir = v; mudou(); });
+        card.append(linhaPick, dica, banir);
+        boxMu.appendChild(card);
+      });
+    };
+    desenharMus();
+    const addMu = el("div", "campo");
+    const inpMu = el("input"); inpMu.placeholder = "Inimigo, ex.: Yasuo"; inpMu.setAttribute("list", "ed-campeoes");
+    inpMu.setAttribute("aria-label", "Novo matchup");
+    const btMu = el("button", "btn", "Adicionar matchup");
+    const novoMu = () => {
+      const v = inpMu.value.trim(); if (!v) return;
+      if (!mus[v]) { mus[v] = { pick: pool[0] || "", dica: "" }; desenharMus(); mudou(); }
+      inpMu.value = "";
+    };
+    btMu.onclick = novoMu; inpMu.onkeydown = e => { if (e.key === "Enter") novoMu(); };
+    addMu.append(inpMu, btMu);
+    const contMu = el("div"); contMu.append(boxMu, addMu);
+    corpo.appendChild(secao("Matchups", "O que pegar e o que fazer contra cada inimigo dessa rota.", contMu));
+
+    // builds
+    const boxB = el("div");
+    corpo.appendChild(secao("Builds", "Itens e runas que o Hydra manda para o cliente quando você trava o campeão.", boxB));
+    function desenharBuilds() {
+      boxB.replaceChildren();
+      const opcoes = [...new Set([...pool, ...Object.keys(dados.builds)])];
+      if (!opcoes.length) { boxB.appendChild(el("p", "vazio-txt", "Adicione um campeão ao pool para montar a build dele.")); return; }
+      if (!campeaoBuild || !opcoes.includes(campeaoBuild)) campeaoBuild = pool[0] || opcoes[0];
+      const seg = el("div", "seg ed-camps");
+      opcoes.forEach(n => {
+        const b = el("button", n === campeaoBuild ? "on" : "", n);
+        b.onclick = () => { campeaoBuild = n; desenharBuilds(); };
+        seg.appendChild(b);
+      });
+      boxB.appendChild(seg);
+      const b = dados.builds[campeaoBuild] = dados.builds[campeaoBuild] || {};
+      b.itens = Array.isArray(b.itens) ? b.itens : (b.itens ? String(b.itens).split(",").map(s => s.trim()) : []);
+      b.runas = Array.isArray(b.runas) ? b.runas : (b.runas ? String(b.runas).split(",").map(s => s.trim()) : []);
+      boxB.appendChild(el("h4", null, "Itens, na ordem de compra"));
+      boxB.appendChild(chips(b.itens, { lista: "ed-itens", placeholder: "Item", ordenada: true, aoMudar: mudou }));
+      boxB.appendChild(el("h4", null, "Runas"));
+      boxB.appendChild(chips(b.runas, { lista: "ed-runas", placeholder: "Runa", ordenada: true, rotuloPrimeiro: "principal", aoMudar: mudou }));
+      const dica = el("textarea", "ed-dica"); dica.rows = 2; dica.placeholder = "Dica geral do campeão";
+      dica.value = b.dica || ""; dica.setAttribute("aria-label", "Dica de " + campeaoBuild);
+      dica.oninput = () => { b.dica = dica.value; mudou(); };
+      boxB.appendChild(dica);
+    }
+    desenharBuilds();
+    if (!cat.campeoes.length) corpo.appendChild(el("p", "vazio-txt", "Com o cliente do LoL aberto, os campos sugerem campeões, itens e runas enquanto você digita."));
+  }
+  desenhar();
+}
+
 let rodando = false;
-function iniciar() { if (!rodando) { rodando = true; ciclo(); } }
-if (window.pywebview) iniciar();
-else window.addEventListener("pywebviewready", iniciar);
-setTimeout(iniciar, 800);  // sem o Python: modo demonstração
+async function iniciar() {
+  if (rodando) return;
+  rodando = true;
+  let quem = { modo: "principal" };
+  if (location.hash.startsWith("#config")) quem = { modo: "config", secao: location.hash.split("/")[1] || null };
+  else if (window.pywebview && api().quem_sou) { try { quem = (await comPrazo(api().quem_sou(), 2500, null)) || quem; } catch (e) {} }
+  if (quem.modo === "config" || window.__MODO_CONFIG) { entrarModoConfig(quem.secao, quem.campeao); return; }
+  ciclo(); talvezBoasVindas();
+}
+window.addEventListener("pywebviewready", iniciar);
+if (window.pywebview && window.pywebview.api && window.pywebview.api.estado) setTimeout(iniciar, 300);
+// sem o Python (aberto no navegador): modo demonstração. Com o Python, espera ele ficar pronto.
+setTimeout(() => { if (!window.pywebview) iniciar(); }, 800);
+setTimeout(() => { if (!rodando) iniciar(); }, 6000);   // última garantia: nunca fica parado em "Iniciando"
 </script>
 </body>
 </html>
