@@ -39,7 +39,7 @@ except ImportError:
     input("Enter para sair...")
     sys.exit(1)
 
-VERSAO = "1.1.2"
+VERSAO = "1.1.3"
 # Repositório no GitHub de onde vêm as atualizações, no formato "usuario/repositorio".
 # Também dá para definir em config.json, na chave "repositorio".
 REPOSITORIO = "screamfly/hydra"
@@ -1809,11 +1809,28 @@ class StatusDiscord:
         if not self.conectar():
             return
         try:
-            self._enviar(1, {"cmd": "SET_ACTIVITY", "nonce": str(uuid.uuid4()),
-                             "args": {"pid": os.getpid(), "activity": atividade}})
+            resp = self._mandar_atividade(atividade)
+            if resp.get("evt") == "ERROR" and atividade and atividade.get("buttons"):
+                # o Discord recusou: tenta de novo só com o botão do GitHub, depois sem botões
+                registrar(f"Discord recusou o status: {resp.get('data')}")
+                for botoes in (atividade["buttons"][:1], None):
+                    tentativa = dict(atividade)
+                    if botoes:
+                        tentativa["buttons"] = botoes
+                    else:
+                        tentativa.pop("buttons", None)
+                    resp = self._mandar_atividade(tentativa)
+                    if resp.get("evt") != "ERROR":
+                        break
+            if resp.get("evt") == "ERROR":
+                registrar(f"Discord recusou o status: {resp.get('data')}")
             self.ultimo = atividade
         except OSError:
             self.fechar()
+
+    def _mandar_atividade(self, atividade):
+        return self._enviar(1, {"cmd": "SET_ACTIVITY", "nonce": str(uuid.uuid4()),
+                                "args": {"pid": os.getpid(), "activity": atividade}})
 
 
 def atividade_discord(d, elo_txt, inicio):
