@@ -3,6 +3,7 @@ config.json
 historico.json
 monos.json
 monos_cache.json
+riot_cache.json
 hydra.log
 backup/
 publicar/

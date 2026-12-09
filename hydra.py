@@ -39,7 +39,7 @@ except ImportError:
     input("Enter para sair...")
     sys.exit(1)
 
-VERSAO = "1.1.5"
+VERSAO = "1.2.0"
 # Repositório no GitHub de onde vêm as atualizações, no formato "usuario/repositorio".
 # Também dá para definir em config.json, na chave "repositorio".
 REPOSITORIO = "screamfly/hydra"
@@ -85,7 +85,8 @@ CONFIG_PADRAO = {
     "auto_banir": False,
     "auto_escolher": False,
     "auto_confirmar": False,
-    "confirmar_com": 8,
+    "confirmar_com": 0,          # 0 = confirma logo depois de marcar
+    "auto_pick_rotas": {}, "auto_ban_rotas": {},
     # Seus campeões escolhidos antes da seleção, em ordem: se o 1º sumir, vai o 2º...
     "auto_pick_lista": [],
     "auto_ban_lista": [],
@@ -103,7 +104,8 @@ CONFIG_EDITAVEL = {"aceitar_automatico", "importar_runas", "importar_itens",
                    "atraso_segundos", "fonte_build", "build_adaptativa", "encaixar",
                    "status_discord", "atalho_ligado", "atalho_partida",
                    "auto_banir", "auto_escolher", "auto_confirmar", "confirmar_com",
-                   "auto_pick_lista", "auto_ban_lista", "auto_usar_sugestao"}
+                   "auto_pick_lista", "auto_ban_lista", "auto_usar_sugestao",
+                   "auto_pick_rotas", "auto_ban_rotas"}
 
 
 def ler_json(caminho, padrao):
@@ -330,10 +332,12 @@ class ClienteLoL:
         with self.trava:
             if not self.campeoes:
                 for c in self.get("/lol-game-data/assets/v1/champion-summary.json") or []:
-                    if c.get("id", -1) > 0:
-                        self.campeoes[c["id"]] = c["name"]
-                        self.ids[normalizar(c["name"])] = c["id"]
-                        self.ids[normalizar(c.get("alias"))] = c["id"]
+                    cid = c.get("id", -1)
+                    if 0 < cid < 3000:          # acima disso são versões de modos especiais (ex.: 60038)
+                        self.campeoes[cid] = c["name"]
+                        for chave in (normalizar(c["name"]), normalizar(c.get("alias"))):
+                            if chave and (chave not in self.ids or cid < self.ids[chave]):
+                                self.ids[chave] = cid
 
     def nome(self, champ_id):
         if not champ_id:
@@ -456,10 +460,15 @@ def analisar(sessao, cliente, mu):
     time = []
     for p in sessao.get("myTeam", []):
         travado = bool(p.get("championId"))
+        nome_j = p.get("gameName") and f"{p.get('gameName')}#{p.get('tagLine', '')}" or None
         time.append({
             "nome": cliente.nome(p.get("championId") or p.get("championPickIntent")),
             "travado": travado,
             "eu": p is eu,
+            "puuid": p.get("puuid") or None,
+            "championId": p.get("championId") or p.get("championPickIntent") or None,
+            "jogador": nome_j,
+            "posicao": (p.get("assignedPosition") or "").lower() or None,
         })
     inimigos = [{"nome": cliente.nome(p.get("championId")), "travado": True}
                 for p in sessao.get("theirTeam", [])]
@@ -719,6 +728,37 @@ def ler_partida_ao_vivo():
     return {"eu": eu, "jogadores": jogadores}
 
 
+def comparar_com_media(partidas, ultima):
+    """A última partida contra a média das anteriores com o mesmo campeão (ou de todas, se forem poucas)."""
+    if not ultima:
+        return None
+    antes = [p for p in partidas if p.get("id") != ultima.get("id")][-40:]
+    mesmas = [p for p in antes if p.get("campeao") == ultima.get("campeao")]
+    base, rotulo = (mesmas, f"suas partidas de {ultima.get('campeao')}") if len(mesmas) >= 5 else (antes, "suas últimas partidas")
+    if len(base) < 3:
+        return None
+
+    def media(chave):
+        vals = [p.get(chave) for p in base if isinstance(p.get(chave), (int, float))]
+        return sum(vals) / len(vals) if vals else None
+
+    def kda(p):
+        return ((p.get("k") or 0) + (p.get("a") or 0)) / max(1, p.get("d") or 0)
+    itens = []
+    for nome, valor, med, maior_melhor, fmt in (
+            ("CS por minuto", ultima.get("cs_min"), media("cs_min"), True, "{:.1f}"),
+            ("KDA", kda(ultima), sum(kda(p) for p in base) / len(base), True, "{:.2f}"),
+            ("Mortes", ultima.get("d"), media("d"), False, "{:.1f}"),
+            ("Dano em campeões", ultima.get("dano"), media("dano"), True, "{:,.0f}")):
+        if valor is None or med is None:
+            continue
+        dif = (valor - med) / med * 100 if med else 0
+        bom = dif >= 0 if maior_melhor else dif <= 0
+        itens.append({"nome": nome, "valor": fmt.format(valor).replace(",", "."), "media": fmt.format(med).replace(",", "."),
+                      "dif": round(dif), "bom": bom})
+    return {"base": rotulo, "jogos": len(base), "itens": itens}
+
+
 class Historico:
     def __init__(self):
         self.partidas = []
@@ -830,7 +870,261 @@ def mais_comum(lista):
     return max(cont, key=cont.get) if cont else None
 
 
-def calcular_build_monos(cliente, campeao, jogadores, progresso=None):
+
+# ---------------------------------------------------------------- API oficial da Riot (opcional)
+# A chave fica só no config.json do seu PC. Ela nunca aparece no log nem vai para a tela.
+
+ARQ_RIOT_CACHE = os.path.join(PASTA, "riot_cache.json")
+PLATAFORMAS = {"BR": ("br1", "americas"), "NA": ("na1", "americas"), "LAN": ("la1", "americas"),
+               "LA1": ("la1", "americas"), "LAS": ("la2", "americas"), "LA2": ("la2", "americas"),
+               "OCE": ("oc1", "sea"), "OC1": ("oc1", "sea"), "EUW": ("euw1", "europe"),
+               "EUNE": ("eun1", "europe"), "TR": ("tr1", "europe"), "RU": ("ru", "europe"),
+               "KR": ("kr", "asia"), "JP": ("jp1", "asia"), "PH": ("ph2", "sea"), "SG": ("sg2", "sea"),
+               "TH": ("th2", "sea"), "TW": ("tw2", "sea"), "VN": ("vn2", "sea"), "ME": ("me1", "europe")}
+
+
+class ChaveRiotInvalida(Exception):
+    """A chave venceu (as de desenvolvimento duram 24 horas) ou foi digitada errada."""
+
+
+class RiotAPI:
+    """Cliente simples da API da Riot, respeitando o limite da chave de desenvolvimento
+    (20 pedidos por segundo e 100 a cada 2 minutos)."""
+
+    def __init__(self, chave, regiao="BR"):
+        self.chave = (chave or "").strip()
+        self.plataforma, self.continente = PLATAFORMAS.get((regiao or "BR").upper(), ("br1", "americas"))
+        self.pedidos = []                      # horários dos últimos pedidos
+        self.trava = threading.Lock()
+        self.cache = ler_json(ARQ_RIOT_CACHE, {"partidas": {}})
+        self.vencida = False
+
+    def _esperar_vez(self):
+        with self.trava:
+            while True:
+                agora = time.time()
+                self.pedidos = [t for t in self.pedidos if agora - t < 121]
+                ultimo_seg = [t for t in self.pedidos if agora - t < 1.05]
+                if len(self.pedidos) < 95 and len(ultimo_seg) < 18:
+                    self.pedidos.append(agora)
+                    return
+                time.sleep(0.25)
+
+    def get(self, caminho, continente=False):
+        if not self.chave or self.vencida:
+            raise ChaveRiotInvalida()
+        host = self.continente if continente else self.plataforma
+        url = f"https://{host}.api.riotgames.com{caminho}"
+        for tentativa in range(4):
+            self._esperar_vez()
+            req = urllib.request.Request(url, headers={"X-Riot-Token": self.chave, "User-Agent": "Hydra"})
+            try:
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    return json.loads(r.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403):
+                    self.vencida = True
+                    raise ChaveRiotInvalida()
+                if e.code == 404:
+                    return None
+                if e.code == 429:
+                    espera = float(e.headers.get("Retry-After") or 5)
+                    registrar(f"Riot API: limite atingido, esperando {espera:.0f}s")
+                    time.sleep(min(espera, 120))
+                    continue
+                if e.code >= 500:
+                    time.sleep(2)
+                    continue
+                return None
+            except (urllib.error.URLError, TimeoutError, OSError):
+                time.sleep(2)
+        return None
+
+    def testar(self):
+        """True se a chave funciona agora."""
+        return self.get("/lol/status/v4/platform-data") is not None
+
+    def ids_partidas(self, puuid, quantas=100, fila=None):
+        q = f"?start=0&count={min(100, quantas)}" + (f"&queue={fila}" if fila else "")
+        return self.get(f"/lol/match/v5/matches/by-puuid/{puuid}/ids{q}", continente=True) or []
+
+    def partida(self, mid):
+        """Partida completa, já no mesmo formato do histórico do cliente. Fica guardada no PC."""
+        guardada = self.cache["partidas"].get(mid)
+        if guardada:
+            return guardada
+        bruta = self.get(f"/lol/match/v5/matches/{mid}", continente=True)
+        if not bruta:
+            return None
+        jogo = riot_para_cliente(bruta)
+        self.cache["partidas"][mid] = jogo
+        if len(self.cache["partidas"]) > 1500:          # não deixa o arquivo crescer sem fim
+            for velho in list(self.cache["partidas"])[:300]:
+                self.cache["partidas"].pop(velho, None)
+        return jogo
+
+    def habilidades(self, mid, puuid):
+        """Ordem em que o jogador subiu as habilidades (ex.: "QWEQQRQ..."). Guardada no PC."""
+        guardadas = self.cache.setdefault("habilidades", {})
+        chave = f"{mid}:{puuid}"
+        if chave in guardadas:
+            return guardadas[chave]
+        tl = self.get(f"/lol/match/v5/matches/{mid}/timeline", continente=True)
+        if not tl:
+            return None
+        info = tl.get("info") or {}
+        pid = next((p.get("participantId") for p in info.get("participants") or [] if p.get("puuid") == puuid), None)
+        if pid is None:
+            ids = (tl.get("metadata") or {}).get("participants") or []
+            pid = ids.index(puuid) + 1 if puuid in ids else None
+        seq = ""
+        for q in info.get("frames") or []:
+            for ev in q.get("events") or []:
+                if ev.get("type") == "SKILL_LEVEL_UP" and ev.get("participantId") == pid and ev.get("levelUpType", "NORMAL") == "NORMAL":
+                    seq += "QWER"[(ev.get("skillSlot") or 1) - 1]
+        guardadas[chave] = seq
+        return seq
+
+    def salvar_cache(self):
+        salvar_json(ARQ_RIOT_CACHE, self.cache)
+
+
+def riot_para_cliente(m):
+    """Converte uma partida da Match-V5 para o formato do histórico do cliente (o resto do Hydra já lê esse)."""
+    info = m.get("info") or {}
+    participantes, ids = [], []
+    for i, p in enumerate(info.get("participants") or [], 1):
+        perks = p.get("perks") or {}
+        estilos = perks.get("styles") or []
+        prim = estilos[0] if estilos else {}
+        sec = estilos[1] if len(estilos) > 1 else {}
+        escolhas = [x.get("perk") for x in prim.get("selections") or []] + \
+                   [x.get("perk") for x in sec.get("selections") or []]
+        sp = perks.get("statPerks") or {}
+        st = {"win": bool(p.get("win")), "kills": p.get("kills", 0), "deaths": p.get("deaths", 0),
+              "assists": p.get("assists", 0), "champLevel": p.get("champLevel"),
+              "totalMinionsKilled": p.get("totalMinionsKilled", 0),
+              "neutralMinionsKilled": p.get("neutralMinionsKilled", 0),
+              "totalDamageDealtToChampions": p.get("totalDamageDealtToChampions"),
+              "perkPrimaryStyle": prim.get("style"), "perkSubStyle": sec.get("style"),
+              "statPerk0": sp.get("offense"), "statPerk1": sp.get("flex"), "statPerk2": sp.get("defense")}
+        for k in range(7):
+            st[f"item{k}"] = p.get(f"item{k}") or 0
+        for k, perk in enumerate(escolhas[:6]):
+            st[f"perk{k}"] = perk
+        posicao = p.get("teamPosition") or p.get("individualPosition") or ""
+        lane, role = {"TOP": ("TOP", "SOLO"), "JUNGLE": ("JUNGLE", "NONE"), "MIDDLE": ("MIDDLE", "SOLO"),
+                      "BOTTOM": ("BOTTOM", "DUO_CARRY"), "UTILITY": ("BOTTOM", "DUO_SUPPORT")}.get(posicao, ("NONE", "NONE"))
+        participantes.append({"participantId": i, "championId": p.get("championId"), "teamId": p.get("teamId"),
+                              "spell1Id": p.get("summoner1Id"), "spell2Id": p.get("summoner2Id"),
+                              "stats": st, "timeline": {"lane": lane, "role": role}})
+        ids.append({"participantId": i, "player": {"puuid": p.get("puuid"), "gameName": p.get("riotIdGameName"),
+                                                   "tagLine": p.get("riotIdTagline")}})
+    return {"gameId": info.get("gameId"), "gameCreation": info.get("gameCreation"),
+            "gameDuration": info.get("gameDuration"), "queueId": info.get("queueId"),
+            "gameMode": info.get("gameMode"), "participants": participantes, "participantIdentities": ids,
+            "teams": [{"teamId": t.get("teamId"), "win": "Win" if t.get("win") else "Fail"} for t in info.get("teams") or []]}
+
+
+def revisao_riot(riot, game_id, puuid):
+    """Revisão da partida pela Match-V5 + timeline: você contra o seu oponente de rota."""
+    mid = f"{riot.plataforma.upper()}_{game_id}"
+    m = riot.get(f"/lol/match/v5/matches/{mid}", continente=True)
+    if not m:
+        return None
+    tl = riot.get(f"/lol/match/v5/matches/{mid}/timeline", continente=True) or {}
+    ps = (m.get("info") or {}).get("participants") or []
+    eu = next((p for p in ps if p.get("puuid") == puuid), None)
+    if not eu:
+        return None
+    pos = eu.get("teamPosition")
+    rival = next((p for p in ps if p.get("teamId") != eu.get("teamId") and pos and p.get("teamPosition") == pos), None)
+    time_ = [p for p in ps if p.get("teamId") == eu.get("teamId")]
+    abates_time = sum(p.get("kills", 0) for p in time_) or 1
+    dano_time = sum(p.get("totalDamageDealtToChampions", 0) for p in time_) or 1
+    quadros = (tl.get("info") or {}).get("frames") or []
+
+    def no_minuto(p, minuto, campo):
+        if not p or len(quadros) <= minuto:
+            return None
+        pf = (quadros[minuto].get("participantFrames") or {}).get(str(p.get("participantId"))) or {}
+        if campo == "cs":
+            return (pf.get("minionsKilled") or 0) + (pf.get("jungleMinionsKilled") or 0)
+        return pf.get(campo)
+
+    def linha(nome, meu, dele, maior_melhor=True, fmt="{}"):
+        if meu is None:
+            return None
+        f = lambda v: f"{v:,}".replace(",", ".") if isinstance(v, int) else fmt.format(v)
+        r = {"nome": nome, "eu": f(meu), "rival": f(dele) if dele is not None else None}
+        if dele is not None and meu != dele:
+            r["bom"] = (meu > dele) == maior_melhor
+        return r
+    itens = [
+        linha("CS aos 10 min", no_minuto(eu, 10, "cs"), no_minuto(rival, 10, "cs")),
+        linha("Ouro aos 15 min", no_minuto(eu, 15, "totalGold"), no_minuto(rival, 15, "totalGold")),
+        linha("Experiência aos 15 min", no_minuto(eu, 15, "xp"), no_minuto(rival, 15, "xp")),
+        linha("Placar de visão", eu.get("visionScore"), rival and rival.get("visionScore")),
+        linha("Sentinelas colocadas", eu.get("wardsPlaced"), rival and rival.get("wardsPlaced")),
+        linha("Dano em campeões", eu.get("totalDamageDealtToChampions"), rival and rival.get("totalDamageDealtToChampions")),
+        linha("Dano recebido", eu.get("totalDamageTaken"), rival and rival.get("totalDamageTaken"), maior_melhor=False),
+    ]
+    kp = min(100, round(100 * (eu.get("kills", 0) + eu.get("assists", 0)) / abates_time))
+    parte_dano = round(100 * eu.get("totalDamageDealtToChampions", 0) / dano_time)
+    return {"rival": rival.get("championName") if rival else None,
+            "participacao": kp, "parte_dano": parte_dano,
+            "itens": [i for i in itens if i]}
+
+
+def partidas_dos_monos_riot(riot, puuid, cid, quantas=40, progresso=None):
+    """Até `quantas` partidas recentes do jogador com o campeão, pela API da Riot."""
+    achadas = []
+    ids = riot.ids_partidas(puuid, 100)
+    for n, mid in enumerate(ids):
+        if len(achadas) >= quantas:
+            break
+        if progresso:
+            progresso(n, len(ids))
+        jogo = riot.partida(mid)
+        if not jogo or jogo.get("gameMode") != "CLASSIC":
+            continue
+        p = participante_do(jogo, puuid)
+        if p and p.get("championId") == cid:
+            if len(achadas) < 15:            # 15 partidas bastam para a ordem de habilidades
+                try:
+                    p = dict(p, habilidades=riot.habilidades(mid, puuid))
+                except ChaveRiotInvalida:
+                    raise
+                except Exception:
+                    pass
+            achadas.append((jogo, p))
+    riot.salvar_cache()
+    return achadas, len(ids)
+
+
+def ordem_habilidades(sequencias):
+    """Das sequências de cada partida, a ordem de maximizar (Q > E > W) e os 3 primeiros pontos mais comuns."""
+    maxs, inicios = [], []
+    for seq in sequencias:
+        if not seq or len(seq) < 9:
+            continue
+        cont, ordem = {"Q": 0, "W": 0, "E": 0}, []
+        for c in seq:
+            if c in cont:
+                cont[c] += 1
+                if cont[c] == 5 and c not in ordem:
+                    ordem.append(c)
+        resto = sorted((c for c in "QWE" if c not in ordem), key=lambda c: -cont[c])
+        maxs.append("".join(ordem + resto))
+        inicios.append(seq[:3])
+    if not maxs:
+        return None
+    m = mais_comum(maxs)
+    return {"maximizar": list(m), "inicio": list(mais_comum(inicios)),
+            "jogos": len(maxs), "taxa": round(100 * maxs.count(m) / len(maxs))}
+
+
+def calcular_build_monos(cliente, campeao, jogadores, progresso=None, riot=None):
     """Junta as partidas recentes dos monos com o campeão e tira a build mais comum."""
     cid = cliente.id_campeao(campeao)
     if not cid:
@@ -843,6 +1137,18 @@ def calcular_build_monos(cliente, campeao, jogadores, progresso=None):
         if not puuid:
             continue
         nomes_ok.append(rid)
+        if riot:
+            try:
+                def passo(n, total, rid=rid, i=i):
+                    if progresso:
+                        progresso(f"{campeao}: lendo {rid} pela Riot ({n + 1}/{total})", i, len(jogadores))
+                achadas, total = partidas_dos_monos_riot(riot, puuid, cid, 40, passo)
+                registrar(f"Monos (Riot): {rid} tem {total} partidas recentes, {len(achadas)} de {campeao}")
+                jogos_campeao += achadas
+                continue
+            except ChaveRiotInvalida:
+                registrar("Monos: a chave da Riot venceu, lendo pelo cliente")
+                riot = None
         recentes = partidas_do_jogador(cliente, puuid, 100)
         com_ele = [j for j in recentes if (participante_do(j, puuid) or {}).get("championId") == cid][:40]
         registrar(f"Monos: {rid} tem {len(recentes)} partidas recentes, {len(com_ele)} de {campeao}")
@@ -880,7 +1186,9 @@ def calcular_build_monos(cliente, campeao, jogadores, progresso=None):
     runas = []
     if pagina:
         runas = [x for x in pagina[2] if x] + [x for x in pagina[3] if x]
+    habilidades = ordem_habilidades([p.get("habilidades") for p in jogos_campeao if p.get("habilidades")])
     return {
+        "habilidades": habilidades,
         "jogos": len(jogos_campeao), "vitorias": vitorias,
         "taxa": round(100 * vitorias / len(jogos_campeao)),
         "jogadores": nomes_ok, "runas": runas, "itens": itens,
@@ -1140,7 +1448,152 @@ def elo(cliente, puuid):
             "vitorias": v, "derrotas": d, "taxa": round(100 * v / (v + d)) if v + d else None}
 
 
-def ficha_jogador(cliente, jog, meus_jogos_ids):
+FILAS = {420: "Solo/Duo", 440: "Flex", 400: "Normal", 430: "Normal", 490: "Partida rápida",
+         450: "ARAM", 1700: "Arena", 1900: "URF", 900: "ARURF", 0: "Personalizada", 830: "Co-op vs IA",
+         840: "Co-op vs IA", 850: "Co-op vs IA", 870: "Co-op vs IA", 880: "Co-op vs IA", 890: "Co-op vs IA"}
+
+
+def elo_da_fila(fila):
+    tier = (fila or {}).get("tier")
+    if not tier or tier in ("NONE", ""):
+        return None
+    nomes = {"IRON": "Ferro", "BRONZE": "Bronze", "SILVER": "Prata", "GOLD": "Ouro",
+             "PLATINUM": "Platina", "EMERALD": "Esmeralda", "DIAMOND": "Diamante",
+             "MASTER": "Mestre", "GRANDMASTER": "Grão-Mestre", "CHALLENGER": "Desafiante"}
+    div = fila.get("division")
+    t = nomes.get(tier, tier.title())
+    if div and div not in ("NA", "") and tier not in ("MASTER", "GRANDMASTER", "CHALLENGER"):
+        t += f" {div}"
+    v, d = fila.get("wins") or 0, fila.get("losses") or 0
+    return {"texto": t, "pdl": fila.get("leaguePoints"), "tier": tier,
+            "vitorias": v, "derrotas": d, "taxa": round(100 * v / (v + d)) if v + d else None}
+
+
+def resumo_de_jogos(cliente, puuid, jogos):
+    """Partidas, campeões e médias de uma lista de partidas (formato do cliente)."""
+    jogos = sorted(jogos, key=lambda j: j.get("gameCreation") or 0, reverse=True)
+    partidas, por_camp = [], {}
+    for j in jogos:
+        p = participante_do(j, puuid)
+        if not p:
+            continue
+        st = p.get("stats") or {}
+        nome = cliente.nome(p.get("championId"))
+        minutos = max(1, (j.get("gameDuration") or 0) / 60)
+        cs = (st.get("totalMinionsKilled") or 0) + (st.get("neutralMinionsKilled") or 0)
+        k, d, a = st.get("kills") or 0, st.get("deaths") or 0, st.get("assists") or 0
+        remake = (j.get("gameDuration") or 0) < 300
+        ganhou = venceu(j, p)
+        partidas.append({
+            "id": j.get("gameId"), "campeao": nome, "icone": cliente.icone_campeao(nome),
+            "vitoria": ganhou, "remake": remake, "fila": FILAS.get(j.get("queueId"), (j.get("gameMode") or "").title()),
+            "k": k, "d": d, "a": a, "kda": round((k + a) / max(1, d), 2), "cs": cs, "cs_min": round(cs / minutos, 1),
+            "minutos": round(minutos), "quando": (j.get("gameCreation") or 0) // 1000, "nivel": st.get("champLevel"),
+            "itens": [cliente.por_id("item", st.get(f"item{i}")) for i in range(7) if st.get(f"item{i}")],
+        })
+        if not remake:
+            c = por_camp.setdefault(nome, {"nome": nome, "icone": cliente.icone_campeao(nome), "jogos": 0, "vitorias": 0,
+                                          "k": 0, "d": 0, "a": 0})
+            c["jogos"] += 1
+            c["vitorias"] += int(ganhou)
+            c["k"] += k; c["d"] += d; c["a"] += a
+    campeoes = sorted(por_camp.values(), key=lambda c: (-c["jogos"], -c["vitorias"]))[:6]
+    for c in campeoes:
+        c["taxa"] = round(100 * c["vitorias"] / c["jogos"])
+        c["kda"] = round((c["k"] + c["a"]) / max(1, c["d"]), 2)
+    validas = [p for p in partidas if not p["remake"]]
+    v = sum(1 for p in validas if p["vitoria"])
+    resumo = None
+    if validas:
+        n = len(validas)
+        resumo = {"jogos": n, "vitorias": v, "derrotas": n - v, "taxa": round(100 * v / n),
+                  "k": round(sum(p["k"] for p in validas) / n, 1), "d": round(sum(p["d"] for p in validas) / n, 1),
+                  "a": round(sum(p["a"] for p in validas) / n, 1),
+                  "kda": round(sum(p["k"] + p["a"] for p in validas) / max(1, sum(p["d"] for p in validas)), 2)}
+    return {"partidas": partidas, "campeoes": campeoes, "resumo": resumo}
+
+
+def filas_de(cliente, puuid):
+    filas = (cliente.get(f"/lol-ranked/v1/ranked-stats/{puuid}") or {}).get("queueMap") or {}
+    return elo_da_fila(filas.get("RANKED_SOLO_5x5")), elo_da_fila(filas.get("RANKED_FLEX_SR"))
+
+
+def montar_perfil(cliente):
+    """O seu resumo, estilo op.gg: elo, últimas 20 partidas e campeões mais jogados."""
+    eu = cliente.get("/lol-summoner/v1/current-summoner") or {}
+    puuid = eu.get("puuid")
+    if not puuid:
+        return None
+    solo, flex = filas_de(cliente, puuid)
+    r = cliente.get("/lol-match-history/v1/products/lol/current-summoner/matches?begIndex=0&endIndex=20") or {}
+    jogos = (r.get("games") or {}).get("games") or []
+    return {"nome": eu.get("gameName") or eu.get("displayName"), "tag": eu.get("tagLine"),
+            "nivel": eu.get("summonerLevel"),
+            "icone": f"/lol-game-data/assets/v1/profile-icons/{eu.get('profileIconId', 29)}.jpg",
+            "solo": solo, "flex": flex, "eu": True, **resumo_de_jogos(cliente, puuid, jogos)}
+
+
+def buscar_perfil(cliente, riot_id, riot=None):
+    """Perfil de qualquer jogador pelo Riot ID (Nome#TAG), como a busca do Porofessor."""
+    puuid = achar_puuid(cliente, riot_id)
+    if not puuid and riot and "#" in riot_id:
+        nome, tag = riot_id.rsplit("#", 1)
+        try:
+            conta = riot.get(f"/riot/account/v1/accounts/by-riot-id/{urllib.parse.quote(nome)}/{urllib.parse.quote(tag)}",
+                             continente=True) or {}
+            puuid = conta.get("puuid")
+        except ChaveRiotInvalida:
+            pass
+    if not puuid:
+        return None
+    conta = cliente.get(f"/lol-summoner/v2/summoners/puuid/{puuid}") or {}
+    jogos, fonte = [], "cliente"
+    if riot:
+        try:
+            for mid in riot.ids_partidas(puuid, 15):
+                j = riot.partida(mid)
+                if j:
+                    jogos.append(j)
+            riot.salvar_cache()
+            fonte = "riot"
+        except ChaveRiotInvalida:
+            jogos = []
+    if not jogos:
+        jogos = partidas_do_jogador(cliente, puuid, 20)
+    solo, flex = filas_de(cliente, puuid)
+    nome, _, tag = riot_id.partition("#")
+    ao_vivo = None
+    if riot:
+        try:
+            r = times_do_espectador(riot, puuid)
+            if r:
+                ao_vivo = r[1]
+        except ChaveRiotInvalida:
+            pass
+    return {"puuid": puuid, "ao_vivo": ao_vivo,"nome": conta.get("gameName") or nome, "tag": conta.get("tagLine") or tag, "nivel": conta.get("summonerLevel"),
+            "icone": f"/lol-game-data/assets/v1/profile-icons/{conta.get('profileIconId', 29)}.jpg",
+            "solo": solo, "flex": flex, "eu": False, "fonte": fonte, **resumo_de_jogos(cliente, puuid, jogos)}
+
+
+def maestria(riot, puuid, cid):
+    """Maestria do jogador com o campeão (precisa da chave da Riot)."""
+    if not (riot and puuid and cid):
+        return None
+    try:
+        m = riot.get(f"/lol/champion-mastery/v4/champion-masteries/by-puuid/{puuid}/by-champion/{cid}")
+    except ChaveRiotInvalida:
+        return None
+    if not m:
+        return {"nivel": 0, "pontos": 0}
+    return {"nivel": m.get("championLevel", 0), "pontos": m.get("championPoints", 0),
+            "ultima": (m.get("lastPlayTime") or 0) // 1000}
+
+
+def pontos_curto(n):
+    return f"{n / 1_000_000:.1f} mi".replace(".", ",") if n >= 1_000_000 else f"{round(n / 1000)} mil" if n >= 1000 else str(n)
+
+
+def ficha_jogador(cliente, jog, meus_jogos_ids, riot=None):
     puuid, cid = jog.get("puuid"), jog.get("championId")
     jogos = sorted(partidas_do_jogador(cliente, puuid, 20) if puuid else [],
                    key=lambda j: j.get("gameCreation") or 0, reverse=True)
@@ -1176,18 +1629,33 @@ def ficha_jogador(cliente, jog, meus_jogos_ids):
         "rota_principal": principal, "rota": rota_agora,
         "ids_jogos": [j.get("gameId") for j, _ in meus],
     }
+    conta = (cliente.get(f"/lol-summoner/v2/summoners/puuid/{puuid}") or {}) if puuid else {}
+    f["nivel"] = conta.get("summonerLevel")
+    f["maestria"] = maestria(riot, puuid, cid)
+    m = f["maestria"]
     marcas = []
+    if m and m["pontos"] >= 300_000:
+        marcas.append(("forte", f"Especialista: {pontos_curto(m['pontos'])} de maestria"))
     if meus:
-        if not com_campeao:
+        if not com_campeao and (not m or m["pontos"] < 10_000):
             marcas.append(("perigo-deles", "Primeira vez de " + f["campeao"] + " nas últimas 20"))
         elif len(com_campeao) >= 12:
             marcas.append(("forte", f"Mono {f['campeao']}"))
         if principal and rota_agora and principal != rota_agora and rota_agora in ROTA_NOME:
-            marcas.append(("perigo-deles", f"Fora da rota (joga mais de {ROTA_NOME[principal]})"))
+            parte = rotas.count(principal) / len(rotas)
+            if parte >= 0.6:
+                marcas.append(("perigo-deles", f"Autofill: joga {round(parte * 100)}% de {ROTA_NOME[principal]}"))
         if seq <= -3:
-            marcas.append(("perigo-deles", f"{-seq} derrotas seguidas"))
+            marcas.append(("perigo-deles", f"Tiltado? {-seq} derrotas seguidas"))
         elif seq >= 3:
-            marcas.append(("forte", f"{seq} vitórias seguidas"))
+            marcas.append(("forte", f"Em alta: {seq} vitórias seguidas"))
+        if f["taxa"] is not None and len(meus) >= 10 and f["taxa"] >= 70 and seq < 3:
+            marcas.append(("forte", f"{f['taxa']}% nas últimas {len(meus)}"))
+    e = f["elo"] or {}
+    jogos_temp = (e.get("vitorias") or 0) + (e.get("derrotas") or 0)
+    if f["nivel"] and f["nivel"] < 60 and ((e.get("taxa") or 0) >= 62 and jogos_temp >= 15
+                                          or e.get("tier") in ("DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER")):
+        marcas.append(("forte", f"Conta nova (nível {f['nivel']}) jogando bem: smurf?"))
     f["marcas"] = [{"tipo": t, "texto": x} for t, x in marcas]
     return f
 
@@ -1254,10 +1722,27 @@ def ordenar_por_rota(time_):
     return sorted(time_, key=lambda f: ORDEM_ROTAS.get(f.get("rota"), 9))
 
 
-def montar_fichas(cliente, publicar, progresso=None):
+def times_do_espectador(riot, puuid):
+    """Os 10 jogadores da partida ao vivo de alguém (Spectator-V5), no formato de ler_times_da_partida."""
+    g = riot.get(f"/lol/spectator/v5/active-games/by-summoner/{puuid}")
+    if not g:
+        return None
+    meu_time = next((p.get("teamId") for p in g.get("participants") or [] if p.get("puuid") == puuid), 100)
+    times = {100: [], 200: []}
+    for p in g.get("participants") or []:
+        times.setdefault(p.get("teamId"), []).append({
+            "puuid": p.get("puuid"), "championId": p.get("championId"), "selectedPosition": None,
+            "nome": p.get("riotId"), "feiticos": [x for x in (p.get("spell1Id"), p.get("spell2Id")) if x]})
+    outro = 200 if meu_time == 100 else 100
+    info = {"fila": FILAS.get(g.get("gameQueueConfigId"), g.get("gameMode", "").title()),
+            "inicio": (g.get("gameStartTime") or 0) // 1000}
+    return (g.get("gameId"), times.get(meu_time, []), times.get(outro, []), puuid), info
+
+
+def montar_fichas(cliente, publicar, progresso=None, riot=None, lido=None):
     """Lê a partida que está começando. Chama publicar(fichas) assim que tem os nomes,
     e de novo a cada jogador lido, para a tela encher aos poucos (como na tela de loading)."""
-    lido = ler_times_da_partida(cliente)
+    lido = lido or ler_times_da_partida(cliente)
     if not lido:
         return None
     id_jogo, meus, deles, minha = lido
@@ -1280,7 +1765,7 @@ def montar_fichas(cliente, publicar, progresso=None):
             mandar()
             continue
         try:
-            completa = ficha_jogador(cliente, jog, set())
+            completa = ficha_jogador(cliente, jog, set(), riot=riot)
         except Exception as e:
             registrar(f"Ficha de {jog.get('nome')}: {type(e).__name__}: {e}")
             base["carregando"] = False
@@ -1964,6 +2449,10 @@ class Api:
         self._imagens = {}
         self._janela = None
         self._cfg = ler_config()
+        if not self._cfg.get("confirmar_na_hora_v2"):     # versões antigas esperavam faltar 8 s
+            self._cfg["confirmar_com"] = 0
+            self._cfg["confirmar_na_hora_v2"] = True
+            salvar_config(self._cfg)
         self._rc_inicio = None
         self._hist = Historico()
         self._importado = None      # o que já foi importado nesta seleção
@@ -2277,8 +2766,10 @@ class Api:
                     d["plano"] = plano_de_jogo(meu, ini, self._fichas)
                 if self._ultima:
                     self._buscar_mortes()
+                    self._buscar_revisao()
                     u = dict(self._ultima)
                     u["icone"] = self._cliente.icone_campeao(u.get("campeao"))
+                    u["comparacao"] = comparar_com_media(self._hist.partidas, self._ultima)
                     d["ultima"] = u
                 return d
             d = analisar(sessao, self._cliente, self._mu)
@@ -2288,6 +2779,7 @@ class Api:
                                     "inimigos": [i["nome"] for i in d["inimigos"] if i["nome"]]}
             alvo = d["build"]["campeao"] if d.get("build") else None
             d["build_monos"] = self._build_monos(alvo)
+            self._olhar_aliados(d)
             self._ler_draft(d)
             try:
                 self._automatizar(sessao, d)
@@ -2335,6 +2827,7 @@ class Api:
             "runas": [c.por_id("runa", r) for r in info.get("runas", [])],
             "feiticos": [c.por_id("feitico", f) for f in info.get("feiticos", [])],
             "ids_itens": info.get("itens", []), "ids_runas": info.get("runas", []),
+            "habilidades": info.get("habilidades"),
         }
 
     def _ler_draft(self, d):
@@ -2452,6 +2945,13 @@ class Api:
             if p.get("championId"):
                 fora.add(p["championId"])
 
+        # a lista que o cliente manda às vezes vem quase vazia no começo da fase: aí não dá para confiar nela
+        if len(banivies) < 20:
+            banivies = set()
+        if len(pegaveis) < 20:
+            pegaveis = set()
+        rota = (d.get("rota") or "").lower()
+
         def da_lista(lista, validos, tambem_fora):
             for nome in lista or []:
                 cid = c.id_campeao(nome)
@@ -2459,9 +2959,15 @@ class Api:
                     return nome
             return None
 
+        def lista_da_rota(tipo):
+            """Primeiro o campeão escolhido para a sua rota, depois a lista geral."""
+            por_rota = (cfg.get("auto_pick_rotas" if tipo == "pick" else "auto_ban_rotas") or {}).get(rota) or []
+            geral = cfg.get("auto_pick_lista" if tipo == "pick" else "auto_ban_lista") or []
+            return list(por_rota) + [x for x in geral if x not in por_rota]
+
         # fase de planejamento: já deixa o seu pick marcado como intenção
         if timer.get("phase") == "PLANNING" and cfg.get("auto_escolher"):
-            nome = da_lista(cfg.get("auto_pick_lista"), pegaveis, mostrando_aliados)
+            nome = da_lista(lista_da_rota("pick"), pegaveis, mostrando_aliados)
             for grupo in sessao.get("actions") or []:
                 for x in grupo:
                     if (x.get("actorCellId") == meu and x.get("type") == "pick" and not x.get("completed")
@@ -2477,12 +2983,12 @@ class Api:
                 tipo, aid = a.get("type"), a.get("id")
                 sugestao_ok = cfg.get("auto_usar_sugestao", True)
                 if tipo == "ban" and cfg.get("auto_banir"):
-                    nome = da_lista(cfg.get("auto_ban_lista"), banivies, mostrando_aliados)
+                    nome = da_lista(lista_da_rota("ban"), banivies, mostrando_aliados)
                     if not nome and sugestao_ok:
                         nome = d["ban"].get("sugestao") if not d["ban"].get("feito") else None
                     validos = banivies
                 elif tipo == "pick" and cfg.get("auto_escolher"):
-                    nome = da_lista(cfg.get("auto_pick_lista"), pegaveis, mostrando_aliados)
+                    nome = da_lista(lista_da_rota("pick"), pegaveis, mostrando_aliados)
                     if not nome and sugestao_ok:
                         nome = d["picks"][0]["nome"] if d.get("picks") else None
                     validos = pegaveis
@@ -2512,18 +3018,31 @@ class Api:
                     registrar(f"Auto {tipo}: o cliente não travou, tentando de novo")
                 if atual and cfg.get("auto_confirmar") and (aid, "confirmar") not in self._auto_feito:
                     inicio = self._auto_feito_inicio(aid)
-                    pronto = (0 < resta <= cfg.get("confirmar_com", 8)) or \
-                             (resta <= 0 and time.monotonic() - inicio >= 30 - cfg.get("confirmar_com", 8))
+                    espera = cfg.get("confirmar_com", 0) or 0
+                    marcado_ha = time.monotonic() - self._marcado_em(aid)
+                    if espera <= 0:      # na hora: só dá 1,5 s para o cliente registrar o campeão
+                        pronto = marcado_ha >= 1.5
+                    else:
+                        pronto = (0 < resta <= espera) or (resta <= 0 and time.monotonic() - inicio >= 30 - espera)
                     if pronto:
-                        ok, r = c.enviar("POST", f"/lol-champ-select/v1/session/actions/{aid}/complete")
-                        if not ok:      # alguns clientes só aceitam o PATCH com completed
-                            ok, r = c.enviar("PATCH", f"/lol-champ-select/v1/session/actions/{aid}",
-                                             {"championId": atual, "completed": True})
+                        ok, r = c.enviar("PATCH", f"/lol-champ-select/v1/session/actions/{aid}",
+                                         {"championId": atual, "completed": True})
+                        if not ok:
+                            ok, r = c.enviar("POST", f"/lol-champ-select/v1/session/actions/{aid}/complete")
                         self._auto_feito.add((aid, "confirmar"))
                         self._auto_feito.add((aid, "confirmado_em", time.monotonic()))
                         registrar(f"Auto {tipo}: confirmar -> {'ok' if ok else r}")
                         if ok:
                             self._evento("ok", "Ban confirmado" if tipo == "ban" else "Pick confirmado")
+
+    def _marcado_em(self, aid):
+        """Quando o Hydra viu esse campeão marcado pela primeira vez."""
+        for x in self._auto_feito:
+            if isinstance(x, tuple) and len(x) == 3 and x[:2] == (aid, "marcado_em"):
+                return x[2]
+        t = time.monotonic()
+        self._auto_feito.add((aid, "marcado_em", t))
+        return t
 
     def _auto_feito_inicio(self, aid):
         """Quando a vez dessa ação começou (relógio próprio, caso o cliente não mande o tempo)."""
@@ -2631,6 +3150,36 @@ class Api:
             meu.update(nome=d["eu"])
         return {"contra": contra, "meu": meu} if (contra or meu) else None
 
+    def _olhar_aliados(self, d):
+        """Lê os aliados já na seleção (como o Porofessor). Cada um numa thread, uma vez por campeão."""
+        cache = self.__dict__.setdefault("_olheiro", {})
+        for t in d["time"]:
+            puuid = t.get("puuid")
+            if not puuid or t.get("eu"):
+                continue
+            chave = (puuid, t.get("championId"))
+            ficha = cache.get(chave) or cache.get((puuid, None))
+            if ficha and ficha != "lendo":
+                t["ficha"] = ficha
+            if chave not in cache:
+                cache[chave] = "lendo"
+                jog = {"puuid": puuid, "championId": t.get("championId"), "nome": t.get("jogador"),
+                       "selectedPosition": t.get("posicao")}
+                threading.Thread(target=self._ler_aliado, args=(chave, jog), daemon=True).start()
+        if len(cache) > 60:
+            cache.clear()
+
+    def _ler_aliado(self, chave, jog):
+        try:
+            f = ficha_jogador(self._cliente, jog, set(), riot=self._riot())
+            f.pop("ids_jogos", None)
+            self._olheiro[chave] = {k: f.get(k) for k in ("elo", "taxa", "jogos", "sequencia", "rota_principal",
+                                                         "marcas", "maestria", "nivel", "com_campeao")}
+            self._olheiro.setdefault((jog["puuid"], None), self._olheiro[chave])
+        except Exception as e:
+            self._olheiro.pop(chave, None)
+            registrar(f"Aliado: {type(e).__name__}: {e}")
+
     def _ler_jogadores(self):
         """Roda sozinha (não espera outras tarefas): a tela de loading dura pouco."""
         def publicar(f):
@@ -2640,7 +3189,7 @@ class Api:
             if not self._fichas_pedidas:
                 return
             try:
-                if montar_fichas(self._cliente, publicar):
+                if montar_fichas(self._cliente, publicar, riot=self._riot()):
                     f = self._fichas or {}
                     registrar(f"Jogadores lidos: {len(f.get('aliados', []))} x {len(f.get('inimigos', []))}")
                     return
@@ -2650,6 +3199,35 @@ class Api:
                 registrar(f"Ler jogadores: {type(e).__name__}: {e}")
             time.sleep(3)
         registrar("Ler jogadores: o cliente não mandou os times da partida")
+
+    def _buscar_revisao(self):
+        """Pede à Riot a revisão completa da última partida (ela fica disponível alguns minutos depois)."""
+        u = self._ultima
+        if not u or not u.get("id") or "revisao" in u or getattr(self, "_revisando", False):
+            return
+        tent = self.__dict__.setdefault("_tent_revisao", {})
+        if tent.get(u["id"], (0, 0))[0] >= 12 or time.time() - tent.get(u["id"], (0, 0))[1] < 45:
+            return
+        riot = self._riot()
+        if not riot:
+            return
+        tent[u["id"]] = (tent.get(u["id"], (0, 0))[0] + 1, time.time())
+        self._revisando = True
+
+        def ler():
+            try:
+                eu = self._cliente.get("/lol-summoner/v1/current-summoner") or {}
+                r = revisao_riot(riot, u["id"], eu.get("puuid"))
+                if r:
+                    u["revisao"] = r
+                    registrar(f"Revisão da partida {u['id']} pela Riot pronta")
+            except ChaveRiotInvalida:
+                pass
+            except Exception as e:
+                registrar(f"Revisão: {type(e).__name__}: {e}")
+            finally:
+                self._revisando = False
+        threading.Thread(target=ler, daemon=True).start()
 
     def _buscar_mortes(self):
         u = self._ultima
@@ -2741,6 +3319,61 @@ class Api:
 
     # ---- chamadas do painel de configurações
 
+    # ---------------------------------------------------------------- chave da Riot
+    def _riot(self):
+        """RiotAPI pronta para usar, ou None (sem chave, ou chave vencida)."""
+        chave = self._cfg.get("riot_chave")
+        if not chave:
+            return None
+        regiao = "BR"
+        try:
+            r = self._cliente.get("/riotclient/region-locale") or {}
+            regiao = (r.get("region") or "BR").upper()
+        except Exception:
+            pass
+        atual = getattr(self, "_riot_api", None)
+        if not atual or atual.chave != chave or atual.plataforma != PLATAFORMAS.get(regiao, ("br1",))[0]:
+            atual = RiotAPI(chave, regiao)
+            self._riot_api = atual
+        return None if atual.vencida else atual
+
+    def info_chave_riot(self):
+        chave = self._cfg.get("riot_chave")
+        if not chave:
+            return {"tem": False}
+        api = getattr(self, "_riot_api", None)
+        salva = self._cfg.get("riot_chave_em") or 0
+        dev = chave.startswith("RGAPI-")
+        return {"tem": True, "final": chave[-4:], "salva_em": salva,
+                "vence_em": salva + 24 * 3600 if dev else None,
+                "vencida": bool(api and api.vencida) or (dev and salva and time.time() > salva + 24 * 3600)}
+
+    def definir_chave_riot(self, chave):
+        chave = (chave or "").strip()
+        if not re.fullmatch(r"RGAPI-[0-9a-fA-F-]{20,}", chave):
+            return {"ok": False, "msg": "Essa não parece uma chave da Riot. Ela começa com RGAPI-."}
+        teste = RiotAPI(chave, "BR")
+        try:
+            r = self._cliente.get("/riotclient/region-locale") or {} if self._cliente.cred else {}
+            teste = RiotAPI(chave, (r.get("region") or "BR"))
+            if not teste.testar():
+                return {"ok": False, "msg": "Não consegui falar com a Riot agora. Tente de novo em instantes."}
+        except ChaveRiotInvalida:
+            return {"ok": False, "msg": "A Riot recusou a chave. Ela pode ter vencido: gere outra no developer.riotgames.com."}
+        self._cfg["riot_chave"] = chave
+        self._cfg["riot_chave_em"] = time.time()
+        salvar_config(self._cfg)
+        self._riot_api = teste
+        registrar("Chave da Riot salva e funcionando")
+        return {"ok": True, "msg": "Chave salva. Os monos agora usam a API da Riot.", **self.info_chave_riot()}
+
+    def remover_chave_riot(self):
+        self._cfg.pop("riot_chave", None)
+        self._cfg.pop("riot_chave_em", None)
+        salvar_config(self._cfg)
+        self._riot_api = None
+        return {"tem": False}
+
     def obter_config(self):
         c = {k: self._cfg.get(k) for k in CONFIG_EDITAVEL}
         c["visual_ativo"] = self._cfg.get("visual_ativo", False)
@@ -2756,7 +3389,12 @@ class Api:
                 return False
             valor = [str(x).strip() for x in valor if str(x).strip()][:5]
         if chave == "confirmar_com":
-            valor = max(3, min(25, int(valor)))
+            valor = max(0, min(25, int(valor)))
+        if chave in ("auto_pick_rotas", "auto_ban_rotas"):
+            if not isinstance(valor, dict):
+                return False
+            valor = {r: [str(x).strip() for x in (v if isinstance(v, list) else [v]) if str(x).strip()][:2]
+                     for r, v in valor.items() if r in ("top", "jungle", "middle", "bottom", "utility")}
         if chave == "atalho_partida":
             if not ler_atalho(valor):
                 return False
@@ -2821,10 +3459,12 @@ class Api:
         if not monos:
             return "Cadastre pelo menos um mono"
 
+        riot = self._riot()
+
         def tarefa(progresso):
             cache = {"atualizado": time.time(), "campeoes": {}}
             for camp, jogadores in monos.items():
-                r = calcular_build_monos(self._cliente, camp, jogadores, progresso)
+                r = calcular_build_monos(self._cliente, camp, jogadores, progresso, riot=riot)
                 if r is not None:
                     cache["campeoes"][camp] = r
             self._cache_monos = cache
@@ -2947,6 +3587,58 @@ class Api:
             pass
         return self._cfg["aceitar_automatico"]
 
+    def abrir_ao_vivo(self, puuid):
+        """Monta os dois times da partida ao vivo de um jogador, aos poucos, como no carregamento."""
+        riot = self._riot()
+        if not riot:
+            return {"erro": "Precisa da chave da Riot para ver partidas ao vivo"}
+        try:
+            r = times_do_espectador(riot, puuid)
+        except ChaveRiotInvalida:
+            return {"erro": "A chave da Riot venceu"}
+        if not r:
+            return {"erro": "Esse jogador não está em partida agora"}
+        lido, info = r
+        self._ao_vivo = {"info": info, "fichas": None}
+        estado = self._ao_vivo
+
+        def publicar(f):
+            estado["fichas"] = f
+        threading.Thread(target=lambda: montar_fichas(self._cliente, publicar, riot=riot, lido=lido), daemon=True).start()
+        return {"ok": True, **info}
+
+    def ao_vivo(self):
+        return getattr(self, "_ao_vivo", None)
+
+    def buscar_jogador(self, riot_id):
+        riot_id = (riot_id or "").strip()
+        if "#" not in riot_id:
+            return {"erro": "Digite o Riot ID completo, com a tag: Nome#BR1"}
+        if not self._cliente.cred:
+            return {"erro": "Abra o cliente do LoL primeiro"}
+        try:
+            p = buscar_perfil(self._cliente, riot_id, self._riot())
+        except Exception as e:
+            registrar(f"Busca: {type(e).__name__}: {e}")
+            return {"erro": "Não consegui ler esse jogador agora"}
+        return p or {"erro": f"Não achei {riot_id}. Confira o nome e a tag."}
+
+    def perfil(self, forcar=False):
+        """Resumo do jogador para a tela inicial (guardado por 60 segundos)."""
+        agora = time.time()
+        cache = getattr(self, "_perfil", None)
+        if cache and not forcar and agora - cache[0] < 60:
+            return cache[1]
+        try:
+            if not self._cliente.conectado():
+                return None
+            p = montar_perfil(self._cliente)
+        except Exception as e:
+            registrar(f"Perfil: {type(e).__name__}: {e}")
+            return cache[1] if cache else None
+        self._perfil = (agora, p)
+        return p
+
     def imagem(self, caminho):
         """Baixa uma imagem do cliente e devolve como data URI (com cache)."""
         if not caminho:
@@ -3024,6 +3716,11 @@ class Api:
         except ConnectionError:
             return {"campeoes": [], "itens": [], "runas": []}
 
+    def abrir_portal_riot(self):
+        import webbrowser
+        webbrowser.open("https://developer.riotgames.com/")
+        return True
+
     def abrir_discord(self):
         import webbrowser
         webbrowser.open(LINK_DISCORD)
@@ -3047,13 +3744,13 @@ def main():
     api = Api()
     api._janela = webview.create_window(
         "Hydra", ARQ_INTERFACE, js_api=api,
-        width=400, height=760, min_size=(360, 480),
+        width=1180, height=680, min_size=(980, 600),
         on_top=True, frameless=True, easy_drag=False,
         background_color="#0c0809",
     )
     if sys.platform == "win32":
         api._encaixe = Encaixe(api._janela, largura=400)
-        api._encaixe.ligado = bool(api._cfg.get("encaixar", True))
+        api._encaixe.ligado = False        # a janela agora é larga e fica onde você deixar
         threading.Thread(target=api._encaixe.rodar, daemon=True).start()
         try:
             api._atalho = Atalho(api.alternar_janela)

@@ -38,7 +38,7 @@ def main():
             os.remove(os.path.join(saida, velho))
     pasta_exe = os.path.join(PASTA, "dist", "Hydra")
     if os.path.exists(os.path.join(pasta_exe, "Hydra.exe")):
-        pessoais = {"config.json", "historico.json", "monos.json", "monos_cache.json", "hydra.log",
+        pessoais = {"config.json", "historico.json", "monos.json", "monos_cache.json", "riot_cache.json", "hydra.log",
                     "meus_matchups.json", "atualizar_hydra.bat"}
         caminho = os.path.join(saida, "Hydra-windows.zip")
         with zipfile.ZipFile(caminho, "w", zipfile.ZIP_DEFLATED) as z:

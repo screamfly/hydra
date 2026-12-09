@@ -43,7 +43,7 @@ Cada cabeça da hidra é uma decisão da seleção de campeões. No emblema, a c
     <td width="50%" valign="top">
       <img src="docs/build.png" alt="Campeão travado e build dos monos">
       <h3>Build dos monos e build adaptativa</h3>
-      Cadastre os melhores monos de cada campeão e o Hydra calcula as runas, os itens e os feitiços que eles mais usam, a partir das partidas recentes deles. Se o inimigo for quase todo de um tipo de dano, entra um item de defesa como 3º item.
+      Cadastre os melhores monos de cada campeão e o Hydra calcula as runas, os itens e os feitiços que eles mais usam, a partir das partidas recentes deles. Com uma chave da API da Riot (opcional), ele lê até 100 partidas de cada mono. Se o inimigo for quase todo de um tipo de dano, entra um item de defesa como 3º item.
     </td>
   </tr>
   <tr>
@@ -116,7 +116,7 @@ py hydra.py
 ## Primeiros passos
 
 1. **⚙ › Seleção de campeões**: escolha com quem você vai jogar e quem vai banir, em ordem. Ligue banir, escolher e confirmar sozinho se quiser.
-2. **⚙ › Monos e matchups**: cadastre 2 ou 3 monos do seu campeão principal e clique em **Atualizar builds dos monos**.
+2. **⚙ › Monos e matchups**: cadastre 2 ou 3 monos do seu campeão principal e clique em **Atualizar builds dos monos**. Se tiver uma chave em [developer.riotgames.com](https://developer.riotgames.com/), cole em **Chave da Riot**: os monos passam a ler muito mais partidas. A chave fica só no seu PC.
 3. **⚙ › Durante a partida**: confira o atalho e ligue a API de replay para a revisão de mortes.
 4. Entre na fila. O resto aparece sozinho.
 

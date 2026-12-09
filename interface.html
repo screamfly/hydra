@@ -226,6 +226,19 @@
   .btn:hover { border-color: var(--sangue); }
   .btn.forte { background: var(--sangue); border-color: var(--sangue); color: #fff; }
   .btn.forte:hover { background: #e83a51; }
+  .tab-rotas { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; align-items: center; margin-top: 4px; margin-bottom: 14px; }
+  .tr-h { font-size: 11px; font-weight: 700; color: var(--apagado); }
+  .tr-rota { font: 700 13px var(--texto); }
+  .tr-campo { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 7px; border-radius: 10px; border: 1px solid var(--linha);
+              background: var(--escama2); cursor: text; transition: border-color .15s; }
+  .tr-campo:focus-within { border-color: var(--sangue); }
+  .tr-campo.errado { border-color: #ff6b7a; }
+  .tr-campo input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--osso); font: 600 13px var(--texto); }
+  .tr-ic { width: 26px; height: 26px; flex: none; border-radius: 7px; background: rgba(255,255,255,.04); overflow: hidden; display: grid; place-items: center; }
+  .reserva { margin-bottom: 12px; }
+  .reserva summary { cursor: pointer; color: var(--cinza); font-size: 12.5px; padding: 6px 0; }
+  .reserva .lista-camps { padding-left: 0 !important; padding-right: 0 !important; border-top: 0 !important; }
+  .ok-campo { color: #5ad08a; font-size: 12.5px; margin: 6px 0; }
   .erro-campo { color: #ffb2bb; font-size: 12px; margin-top: 6px; min-height: 0; }
   .mono-grupo { display: flex; gap: 10px; padding: 10px 0; }
   .mono-grupo + .mono-grupo { border-top: 1px dashed var(--linha); }
@@ -692,6 +705,19 @@
   .coluna.centro .palco-nome { font-size: 56px; }
   .coluna.centro .palco .retrato { width: 128px !important; height: 128px !important; }
   .times-lista { display: flex; flex-direction: column; gap: 10px; }
+  .habilidades { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; flex-wrap: wrap; }
+  .hab-max { display: flex; align-items: center; gap: 6px; }
+  .hab-tecla { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font: 800 14px var(--titulo);
+               background: var(--escama2); border: 1px solid var(--linha); }
+  .hab-max .hab-tecla:first-child { background: var(--sangue); border-color: var(--sangue); color: #fff; }
+  .hab-seta { color: var(--apagado); font-weight: 800; }
+  .habilidades small { color: var(--apagado); font-size: 11px; }
+  .olheiro { font-size: 11px; color: var(--cinza); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .olheiro span { font-weight: 700; }
+  .olheiro.lendo { color: var(--apagado); font-style: italic; }
+  .tag-mini { display: inline-block; margin-top: 3px; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; max-width: 100%;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag-mini.boa { color: #5ad08a; background: rgba(90,208,138,.1); } .tag-mini.ruim { color: #ff8c97; background: rgba(255,90,106,.1); }
   .time-bloco { background: var(--escama); border: 1px solid var(--linha); border-radius: 13px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
   .time-bloco h3 { font: 800 16px var(--titulo); display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
   .time-bloco h3::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--osso); }
@@ -709,7 +735,7 @@
 
   /* ===== deitado: menos coisa na tela ===== */
   body.largo #banner-atualizacao, body.largo .atualizacao { }
-  body.largo .jog small { display: none; }
+  body.largo .jog small:not(.olheiro) { display: none; }
   body.largo .jog { padding: 4px; }
   body.largo .jog b { font-size: 13.5px; }
   body.largo .time-bloco { gap: 2px; }
@@ -752,7 +778,7 @@
 
   /* ===== configurações: cartões agrupados, estilo painel de controle ===== */
   body.modo-config .cfgw-corpo { padding: 20px 26px 30px; }
-  body.modo-config .secao { background: var(--escama); border: 1px solid var(--linha); border-radius: 14px; padding: 0; margin: 0 0 14px; overflow: hidden; max-width: 680px; scroll-margin-top: 10px; }
+  body.modo-config .secao { background: var(--escama); border: 1px solid var(--linha); border-radius: 14px; padding: 0; margin: 0 0 14px; overflow: hidden; max-width: 760px; scroll-margin-top: 10px; }
   body.modo-config .secao.entra-cfg { animation: item-in .45s cubic-bezier(.2,.9,.3,1) both; }
   body.modo-config .secao h3 { display: flex; align-items: center; gap: 9px; font: 800 18px var(--titulo); letter-spacing: .2px; padding: 14px 18px 0; margin: 0; }
   body.modo-config .secao h3::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--sangue); }
@@ -767,6 +793,11 @@
   body.modo-config .secao > .btn { margin: 4px 18px 16px; }
   body.modo-config .secao > *:last-child.opcao, body.modo-config .secao > *:last-child.lista-camps { padding-bottom: 15px; }
   body.modo-config .secao .erro-campo { margin: 0 18px; }
+  body.modo-config .chave-riot .campo { margin: 0 0 14px; }
+  body.modo-config .chave-riot .ok-campo, body.modo-config .chave-riot .erro-campo { margin: 0 0 12px; }
+  body.modo-config .chave-riot .opcao { padding: 4px 0 12px; border-top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  body.modo-config .chave-riot .opcao p { margin: 2px 0 0; font-size: 12px; color: var(--cinza); }
+  body.modo-config .chave-riot .opcao .linha-botoes { margin: 0; display: flex; gap: 8px; }
   body.modo-config .secao > :not(h3):not(p):not(.opcao):not(.lista-camps):not(.btn):not(.seg):not(.campo):not(.linha-botoes) { margin-left: 18px; margin-right: 18px; }
   body.modo-config .secao { padding-bottom: 4px; }
 
@@ -817,15 +848,143 @@
   .partida-topo { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; }
   .partida-topo h1 { font: 800 24px var(--titulo); margin: 0; }
   .partida-topo span { color: var(--cinza); font-size: 12.5px; }
+
+  /* ===== casca nova: menu lateral + área (estilo app de estatísticas) ===== */
+  body:not(.modo-config) { flex-direction: row; }
+  .area { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; z-index: 1; }
+  .nav { width: 72px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0 12px;
+         background: #0a0607; border-right: 1px solid var(--linha); position: relative; z-index: 2; }
+  .nav-logo { width: 48px; height: 48px; display: grid; place-items: center; margin-bottom: 10px; }
+  .nav-bt { width: 60px; padding: 8px 0 6px; border: 0; background: none; border-radius: 10px; cursor: pointer; color: var(--apagado);
+            display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; transition: color .15s, background .15s; }
+  .nav-bt svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-bt span { font: 700 10.5px var(--texto); letter-spacing: .2px; }
+  .nav-bt:hover { color: var(--osso); background: var(--escama); }
+  .nav-bt.on { color: var(--osso); background: var(--escama2); }
+  .nav-bt.on::before { content: ""; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sangue); }
+  .nav-bt.on svg { color: var(--brasa); }
+  .nav-bt.vivo::after { content: ""; position: absolute; top: 7px; right: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--sangue);
+                        box-shadow: 0 0 0 2px #0a0607; animation: pulsa-ponto 1.4s ease-in-out infinite; }
+  @keyframes pulsa-ponto { 50% { box-shadow: 0 0 0 2px #0a0607, 0 0 0 6px rgba(215,38,61,.25); } }
+  .nav-fim { flex: 1; }
+  .barra { padding: 0 6px 0 18px; gap: 12px; height: 50px; background: transparent; }
+  .busca { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linha);
+           background: var(--escama); width: 240px; transition: border-color .15s, width .25s; }
+  .busca:focus-within { border-color: var(--sangue); width: 300px; }
+  .busca svg { width: 15px; height: 15px; fill: none; stroke: var(--apagado); stroke-width: 2; flex: none; }
+  .busca input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--osso); font: 500 12.5px var(--texto); }
+  .busca input::placeholder { color: var(--apagado); }
+  .busca.carregando svg { animation: gira 1s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .perfil-de { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .perfil-de .btn { padding: 5px 10px; font-size: 12px; }
+  .vivo-bt { margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .vivo-bt i { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: pulsa-ponto 1.4s infinite; }
+  .ao-vivo .partida-topo { align-items: center; }
+  .ao-vivo .partida-topo h1 { font-size: 21px; }
+  body[data-aba="inicio"] main#tela:has(.ao-vivo) { overflow-y: auto; }
+  .fonte-dado { color: var(--apagado); font-size: 11px; }
+  .rev-topo { display: flex; gap: 18px; margin-bottom: 12px; }
+  .rev-num { display: flex; align-items: center; gap: 10px; } .rev-num small { color: var(--cinza); font-size: 11.5px; max-width: 110px; }
+  .rev-tab { display: grid; grid-template-columns: 1fr 80px 80px; gap: 6px 10px; align-items: baseline; }
+  .rev-h { color: var(--apagado); font-size: 11px; font-weight: 700; text-align: right; }
+  .rev-n { color: var(--cinza); font-size: 12.5px; }
+  .rev-tab b, .rev-r { text-align: right; font: 800 14px var(--titulo); }
+  .rev-r { color: var(--cinza); font-weight: 600; }
+  .rev-tab b.bom { color: #5ad08a; } .rev-tab b.ruim { color: #ff6b7a; }
+  .comparacao .linha-cmp { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: baseline; padding: 7px 0; }
+  .comparacao .linha-cmp + .linha-cmp { border-top: 1px solid var(--linha); }
+  .comparacao .linha-cmp b { font: 800 15px var(--titulo); }
+  .comparacao .linha-cmp small { color: var(--apagado); font-size: 11.5px; }
+  .comparacao .dif { font: 800 12px var(--titulo); padding: 2px 8px; border-radius: 999px; }
+  .comparacao .dif.bom { color: #5ad08a; background: rgba(90,208,138,.1); } .comparacao .dif.ruim { color: #ff6b7a; background: rgba(255,107,122,.1); }
+  .titulo-aba { font: 800 19px var(--titulo); margin: 0; letter-spacing: .2px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 3px 10px 3px 8px; border-radius: 999px;
+            border: 1px solid var(--linha); color: var(--cinza); }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--apagado); }
+  .status.st-ok::before { background: #5ad08a; } .status.st-vivo::before { background: var(--sangue); animation: pulsa-ponto 1.4s infinite; }
+  .barra .chave-auto { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--linha); background: var(--escama); }
+  .barra #hora { color: var(--apagado); font-size: 11px; }
+  main#tela { padding: 14px 18px 18px; }
+  body.largo main#tela { padding: 12px 14px; }
+
+  /* ----- Início: perfil, partidas recentes e campeões */
+  .inicio { display: grid; grid-template-columns: 290px minmax(0, 1fr) 280px; gap: 12px; height: 100%; min-height: 0; }
+  .inicio > div { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .cx { background: var(--escama); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; }
+  .cx-cab { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 10px; }
+  .cx-cab h2 { font: 700 13.5px var(--texto); margin: 0; color: var(--osso); }
+  .cx-cab small { color: var(--apagado); font-size: 11.5px; }
+  .perfil-topo { display: flex; gap: 14px; align-items: center; }
+  .perfil-ic { position: relative; flex: none; }
+  .perfil-ic .ic { border-radius: 18px !important; border: 2px solid var(--linha); }
+  .perfil-ic em { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); font: 700 10.5px var(--texto); font-style: normal;
+                  background: #0a0607; border: 1px solid var(--linha); border-radius: 999px; padding: 1px 7px; color: var(--cinza); }
+  .perfil-nome b { font: 800 22px/1.1 var(--titulo); display: block; }
+  .perfil-nome span { color: var(--apagado); font-size: 13px; }
+  .elo-cx { display: flex; align-items: center; gap: 14px; }
+  .elo-cx .anel-p { flex: none; }
+  .elo-nome { font: 800 19px/1.1 var(--titulo); }
+  .elo-sub { color: var(--cinza); font-size: 12px; margin-top: 2px; }
+  .elo-sub b { color: var(--osso); }
+  .elo-vazio { color: var(--apagado); font-size: 12.5px; }
+  .rotulo-fila { font: 700 11px var(--texto); color: var(--apagado); margin-bottom: 8px; display: block; }
+  .anel-p { position: relative; width: 58px; height: 58px; }
+  .anel-p svg { transform: rotate(-90deg); }
+  .anel-p b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 14px var(--titulo); }
+  .recentes { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px 8px 8px 16px; }
+  .recentes .lista { overflow-y: auto; padding-right: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .jogo { display: grid; grid-template-columns: 4px 44px minmax(0, 1fr) 92px 78px 84px; align-items: center; gap: 12px; padding: 7px 10px 7px 0;
+          border-radius: 10px; background: rgba(255,255,255,.015); border: 1px solid transparent; transition: background .15s, border-color .15s; }
+  .jogo:hover { background: var(--escama2); border-color: var(--linha); }
+  .jogo .faixa { align-self: stretch; border-radius: 0 3px 3px 0; background: #5ad08a; }
+  .jogo.der .faixa { background: var(--sangue); } .jogo.rmk .faixa { background: var(--apagado); }
+  .jogo .ic { border-radius: 12px !important; }
+  .jogo .res b { display: block; font: 800 13.5px var(--titulo); color: #5ad08a; }
+  .jogo.der .res b { color: #ff6b7a; } .jogo.rmk .res b { color: var(--cinza); }
+  .jogo .res small, .jogo .num small { display: block; color: var(--apagado); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jogo .num b { font: 800 14px var(--titulo); white-space: nowrap; }
+  .jogo .num b i { font-style: normal; color: #ff6b7a; }
+  .jogo .itens-mini { display: grid; grid-template-columns: repeat(3, 24px); gap: 3px; justify-content: end; }
+  .jogo .itens-mini .ic { border-radius: 6px !important; }
+  .resumo-cx { display: flex; align-items: center; gap: 14px; }
+  .resumo-cx .kda-med { font: 800 15px var(--titulo); }
+  .resumo-cx .kda-med i { font-style: normal; color: #ff6b7a; }
+  .camp-linha { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; }
+  .camp-linha + .camp-linha { border-top: 1px solid var(--linha); }
+  .camp-linha .ic { border-radius: 10px !important; }
+  .camp-linha b { font-size: 13px; display: block; }
+  .camp-linha small { color: var(--apagado); font-size: 11px; }
+  .camp-linha .tx { text-align: right; font: 800 13px var(--titulo); }
+  .tx.alta { color: #ff8c4a; } .tx.boa { color: #5ad08a; } .tx.baixa { color: var(--cinza); }
+  .camp-linha .tx small { display: block; font: 600 11px var(--texto); color: var(--apagado); }
+  .inicio .entra-i { animation: surge .45s cubic-bezier(.2,.9,.3,1) both; }
+  body[data-aba="historico"] main#tela, body[data-aba="fora"] main#tela { overflow-y: auto; }
+  .historico-tela { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; max-width: 1060px; }
+  .historico-tela > * { margin: 0 !important; }
+  .historico-tela .ultima { width: 100%; max-width: none; margin: 0 !important; box-sizing: border-box; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
   <canvas id="brasas" aria-hidden="true"></canvas>
+  <nav class="nav pywebview-drag-region" id="nav" aria-label="Menu">
+    <div class="nav-logo pywebview-drag-region"><svg class="hydra" id="emblema" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"></svg></div>
+    <button class="nav-bt"  data-aba="inicio" aria-label="Início"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
+    <button class="nav-bt"  data-aba="partida" aria-label="Partida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5 20.5 9.5M17.5 6.5 8 16M5 13l6 6M3.5 20.5l3-3M6.5 14.5l3 3"/></svg><span>Partida</span></button>
+    <button class="nav-bt"  data-aba="historico" aria-label="Histórico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3.5 2"/></svg><span>Histórico</span></button>
+    <div class="nav-fim"></div>
+    <button class="nav-bt" id="discord"  aria-label="Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5.5A16.6 16.6 0 0 0 15.9 4l-.5 1a15 15 0 0 0-6.8 0l-.5-1A16.6 16.6 0 0 0 4 5.5 17.6 17.6 0 0 0 1 17.4 16.8 16.8 0 0 0 6.1 20l1.1-1.7a10.9 10.9 0 0 1-1.7-.8l.4-.3a11.8 11.8 0 0 0 12.2 0l.4.3-1.7.8 1.1 1.7a16.8 16.8 0 0 0 5.1-2.6A17.6 17.6 0 0 0 20 5.5zM8.7 15c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z" fill="currentColor" stroke="none"/></svg><span>Discord</span></button>
+    <button class="nav-bt" id="abrir-painel"  aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
+  </nav>
+  <div class="area">
   <div class="barra pywebview-drag-region">
-    <div class="marca pywebview-drag-region"><svg class="hydra" id="emblema" width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"></svg><b>Hydra</b></div>
+    <h1 class="titulo-aba pywebview-drag-region" id="titulo-aba">Início</h1>
     <span class="status" id="status">Iniciando…</span>
-    <button class="btn-j" id="abrir-painel" title="Configurações" aria-label="Configurações">⚙</button>
+    <div class="pywebview-drag-region" style="flex:1;align-self:stretch"></div>
+    <form class="busca" id="busca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="busca-txt" placeholder="Buscar jogador (Nome#BR1)" aria-label="Buscar jogador pelo Riot ID" autocomplete="off" spellcheck="false"></form>
+    <button class="chave-auto" id="auto" title="Aceitar a partida sozinho quando ela for encontrada"><span class="trilho-t"></span>Aceitar sozinho</button>
+    <small id="hora"></small>
     <button class="btn-j" id="min" title="Minimizar" aria-label="Minimizar">–</button>
     <button class="btn-j x" id="fechar" title="Fechar" aria-label="Fechar">✕</button>
   </div>
@@ -833,11 +992,7 @@
   <div class="tarefa-txt" id="tarefa-txt" hidden></div>
   <div class="faixa-atualizacao" id="faixa-atualizacao" hidden><span id="faixa-texto"></span><button class="btn forte" id="btn-atualizar">Atualizar agora</button></div>
   <main id="tela"></main>
-  <footer>
-    <button class="chave-auto" id="auto"><span class="trilho-t"></span>Aceitar partida sozinho</button>
-    <button class="link-discord" id="discord" title="Servidor do Hydra no Discord" aria-label="Entrar no Discord do Hydra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5.5A16.6 16.6 0 0 0 15.9 4l-.5 1a15 15 0 0 0-6.8 0l-.5-1A16.6 16.6 0 0 0 4 5.5 17.6 17.6 0 0 0 1 17.4 16.8 16.8 0 0 0 6.1 20l1.1-1.7a10.9 10.9 0 0 1-1.7-.8l.4-.3a11.8 11.8 0 0 0 12.2 0l.4.3-1.7.8 1.1 1.7a16.8 16.8 0 0 0 5.1-2.6A17.6 17.6 0 0 0 20 5.5zM8.7 15c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>Discord</button>
-    <small id="hora"></small>
-  </footer>
+  </div>
   <div id="toasts" aria-live="polite"></div>
   <div id="dica"></div>
 
@@ -1066,7 +1221,19 @@ function secoesSelecao(d) {
         l.appendChild(icone(p, 34, cls));
         const tx = el("div");
         tx.appendChild(el("b", null, p.nome || (inimigo ? "Escolhendo…" : "—")));
-        tx.appendChild(el("small", null, p.eu ? "Você" : !p.nome ? "" : p.travado === false ? "Mostrando" : "Travado"));
+        const f = p.ficha;
+        if (!inimigo && !p.eu && f) {
+          const linha = el("small", "olheiro");
+          if (f.elo) { const e = el("span", "tier-" + f.elo.tier, f.elo.texto); linha.appendChild(e); }
+          else linha.appendChild(el("span", null, "Sem elo"));
+          if (f.taxa != null) linha.append(` · ${f.taxa}% em ${f.jogos}`);
+          tx.appendChild(linha);
+          const m = (f.marcas || [])[0];
+          if (m) tx.appendChild(el("span", "tag-mini" + (m.tipo === "forte" ? " boa" : " ruim"), m.texto));
+          l.title = (f.marcas || []).map(x => x.texto).join("\n");
+        } else if (!inimigo && !p.eu && p.puuid) {
+          tx.appendChild(el("small", "olheiro lendo", "lendo jogador…"));
+        } else tx.appendChild(el("small", null, p.eu ? "Você" : !p.nome ? "" : p.travado === false ? "Mostrando" : "Travado"));
         l.appendChild(tx);
         b.appendChild(l);
       });
@@ -1326,6 +1493,7 @@ function cardBuild(d) {
     corpo.appendChild(info);
     linhaItens(corpo, bm.itens, true);
     linhaRunas(corpo, bm.runas, bm.feiticos);
+    linhaHabilidades(corpo, bm.habilidades);
   } else {
     linhaItens(corpo, b.itens, false);
     linhaRunas(corpo, b.runas, []);
@@ -1369,6 +1537,20 @@ function linhaItens(c, itens, comUso) {
     lista.appendChild(li);
   });
   c.appendChild(lista);
+}
+
+function linhaHabilidades(c, h) {
+  if (!h || !h.maximizar) return;
+  c.appendChild(el("div", "rot-build", "Habilidades"));
+  const r = el("div", "habilidades");
+  const mx = el("div", "hab-max");
+  h.maximizar.forEach((k, i) => {
+    if (i) mx.appendChild(el("span", "hab-seta", "›"));
+    mx.appendChild(el("span", "hab-tecla", k));
+  });
+  const ini = el("small", null, `Começo: ${h.inicio.join(" ")} · ${h.taxa}% dos monos maximizam assim`);
+  r.append(mx, ini);
+  c.appendChild(r);
 }
 
 function linhaRunas(c, runas, feiticos) {
@@ -1473,9 +1655,11 @@ function linhaJogador(j, inimigo) {
   }
   c.appendChild(rosto);
   const q = el("div", "quem");
-  q.appendChild(el("b", null, j.eu ? "Você" : (j.nome || "Jogador oculto")));
+  q.appendChild(el("b", null, j.eu && !aoVivo ? "Você" : (j.nome || "Jogador oculto")));
   const camp = [j.campeao];
+  if (j.maestria && j.maestria.pontos) camp.push(`M${j.maestria.nivel} · ${j.maestria.pontos >= 1e6 ? (j.maestria.pontos / 1e6).toFixed(1).replace(".", ",") + " mi" : Math.round(j.maestria.pontos / 1000) + " mil"} pts`);
   if (!j.carregando && j.jogos) camp.push(j.com_campeao ? `${j.com_campeao} de ${j.jogos} jogos com ele` : "não jogou com ele nas últimas " + j.jogos);
+  if (j.nivel) camp.push(`nível ${j.nivel}`);
   q.appendChild(el("div", "camp", camp.filter(Boolean).join(", ")));
   const marcas = el("div", "marcas");
   (j.marcas || []).forEach(m => marcas.appendChild(el("span", "tag" + ((m.tipo === "forte") === !!inimigo ? "" : " verde"), m.texto)));
@@ -1505,9 +1689,9 @@ function linhaJogador(j, inimigo) {
 function montarConfronto(f, box, primeira) {
   const linhas = parearPorRota(f);
   const novo = [];
-  const cabA = el("div", "lado-cab"); cabA.append(el("h2", null, "Seu time"));
+  const cabA = el("div", "lado-cab"); cabA.append(el("h2", null, aoVivo ? `Time de ${aoVivo.nome}` : "Seu time"));
   const cabM = el("div");
-  const cabB = el("div", "lado-cab ini"); cabB.append(el("h2", null, "Time inimigo"));
+  const cabB = el("div", "lado-cab ini"); cabB.append(el("h2", null, aoVivo ? "Adversários" : "Time inimigo"));
   const lidos = [...(f.aliados || []), ...(f.inimigos || [])].filter(x => !x.carregando).length;
   const total = (f.aliados || []).length + (f.inimigos || []).length;
   if (lidos < total) cabB.append(el("small", null, `lendo ${lidos} de ${total}`));
@@ -1606,13 +1790,265 @@ function secoesFora(d) {
              atualizar: no => { if (d.fichas) montarConfronto(d.fichas, no, !no.querySelector(".jogador:not(.vazio-j)") || no.dataset.id !== String(d.fichas.id)); no.dataset.id = String(d.fichas && d.fichas.id); } });
   } else {
     buscaDesde = null;
-    s.push({ chave: "pronto-draft", retrato: retrato(d.ultima || null), criar: () => {
-      const t = telaVazia(emblemaGrande(true), "Pronto para o draft", "Entre na fila. Na seleção de campeões eu mostro quem banir, quem pegar e a build.");
-      if (d.ultima) { t.firstChild.appendChild(ultimaPartida(d.ultima)); t.firstChild.appendChild(cardMortes(d.ultima)); }
-      return t;
-    } });
+    s.push({ chave: "pronto-draft", retrato: "", criar: () =>
+      telaVazia(emblemaGrande(true), "Pronto para o draft", "Entre na fila. Na seleção de campeões eu mostro quem banir, quem pegar e a build.") });
   }
   return s;
+}
+
+
+// ===================================================================== abas: Início, Partida, Histórico
+let aba = "inicio", perfilCache = null, perfilPedido = 0;
+const TITULO_ABA = { inicio: "Início", partida: "Partida", historico: "Histórico" };
+const FASES_ATIVAS = ["Matchmaking", "ReadyCheck", "InProgress", "GameStart"];
+const emAndamento = d => d && (d.tela === "selecao" || (d.tela === "esperando" && FASES_ATIVAS.includes(d.fase)));
+
+function trocarAba(nova) {
+  if (nova === aba) return;
+  aba = nova;
+  ultimo = ""; ultimaTela = "";
+  document.getElementById("tela").replaceChildren();
+  if (nova === "inicio") carregarPerfil();
+  if (antes && antes.tela) desenhar(Object.assign({}, antes, { eventos: [] }));
+}
+document.querySelectorAll(".nav-bt[data-aba]").forEach(b => b.onclick = () => trocarAba(b.dataset.aba));
+
+async function carregarPerfil(forcar) {
+  if (Date.now() - perfilPedido < 4000 && !forcar) return;
+  perfilPedido = Date.now();
+  try {
+    const p = await comPrazo(api().perfil ? api().perfil(!!forcar) : null, 20000, null);
+    if (p) { perfilCache = p; if (aba === "inicio" && antes.tela) { ultimo = ""; desenhar(Object.assign({}, antes, { eventos: [] })); } }
+  } catch (e) {}
+}
+setInterval(() => carregarPerfil(), 60000);
+
+function anelTaxa(pct, tam = 58, cor) {
+  const box = el("div", "anel-p"); box.style.width = box.style.height = tam + "px";
+  const r = tam / 2 - 5, c = 2 * Math.PI * r, v = pct == null ? 0 : pct;
+  const corFinal = cor || (v >= 60 ? "#ff8c4a" : v >= 50 ? "#5ad08a" : "var(--sangue)");
+  box.innerHTML = `<svg width="${tam}" height="${tam}"><circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/>` +
+    `<circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="${corFinal}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}"` +
+    ` style="transition:stroke-dashoffset 1s cubic-bezier(.2,.9,.3,1)"/></svg>`;
+  box.appendChild(el("b", null, pct == null ? "–" : pct + "%"));
+  requestAnimationFrame(() => requestAnimationFrame(() => { box.querySelectorAll("circle")[1].style.strokeDashoffset = c * (1 - v / 100); }));
+  return box;
+}
+
+function haQuanto(ts) {
+  const s = Math.max(0, Date.now() / 1000 - ts);
+  if (s < 3600) return `há ${Math.max(1, Math.round(s / 60))} min`;
+  if (s < 86400) return `há ${Math.round(s / 3600)} h`;
+  const d = Math.round(s / 86400);
+  return d === 1 ? "ontem" : `há ${d} dias`;
+}
+
+function blocoElo(rotulo, e) {
+  const c = el("div", "cx entra-i");
+  c.appendChild(el("span", "rotulo-fila", rotulo));
+  if (!e) { c.appendChild(el("div", "elo-vazio", "Sem partidas ranqueadas nesta temporada")); return c; }
+  const linha = el("div", "elo-cx");
+  linha.appendChild(anelTaxa(e.taxa));
+  const t = el("div");
+  t.appendChild(el("div", "elo-nome tier-" + e.tier, e.texto));
+  const sub = el("div", "elo-sub");
+  sub.innerHTML = `<b>${e.pdl ?? 0} PDL</b> · ${e.vitorias}V ${e.derrotas}D`;
+  t.appendChild(sub);
+  linha.appendChild(t);
+  c.appendChild(linha);
+  return c;
+}
+
+function linhaJogo(j, i) {
+  const r = el("div", "jogo entra-i" + (j.remake ? " rmk" : j.vitoria ? "" : " der"));
+  r.style.animationDelay = (0.05 + i * 0.03) + "s";
+  r.appendChild(el("i", "faixa"));
+  r.appendChild(icone({ nome: j.campeao, icone: j.icone }, 44));
+  const res = el("div", "res");
+  res.append(el("b", null, j.remake ? "Remake" : j.vitoria ? "Vitória" : "Derrota"), el("small", null, j.fila),
+             el("small", null, `${j.minutos} min · ${haQuanto(j.quando)}`));
+  const kda = el("div", "num");
+  const kb = el("b"); kb.innerHTML = `${j.k} / <i>${j.d}</i> / ${j.a}`;
+  kda.append(kb, el("small", null, `${j.kda.toFixed(2)} KDA`));
+  const cs = el("div", "num");
+  cs.append(el("b", null, `${j.cs} CS`), el("small", null, `${j.cs_min}/min`));
+  const it = el("div", "itens-mini");
+  (j.itens || []).slice(0, 6).forEach(x => it.appendChild(icone(x, 24)));
+  r.append(res, kda, cs, it);
+  return r;
+}
+
+let perfilBuscado = null, aoVivo = null, laçoAoVivo = null;
+async function abrirAoVivo(p) {
+  const r = await comPrazo(api().abrir_ao_vivo(p.puuid), 30000, { erro: "Demorou demais" });
+  if (!r || r.erro) { toast("erro", (r && r.erro) || "Não consegui abrir a partida"); return; }
+  aoVivo = { nome: p.nome, info: r, fichas: null };
+  redesenharAba();
+  clearInterval(laçoAoVivo);
+  laçoAoVivo = setInterval(async () => {
+    if (!aoVivo) { clearInterval(laçoAoVivo); return; }
+    const v = await comPrazo(api().ao_vivo(), 5000, null);
+    if (v && v.fichas) {
+      aoVivo.fichas = v.fichas;
+      const box = document.querySelector(".ao-vivo .confronto");
+      if (box) montarConfronto(v.fichas, box, !box.querySelector(".jogador:not(.vazio-j)") || box.dataset.id !== String(v.fichas.id));
+      if (box) box.dataset.id = String(v.fichas.id);
+      const lidos = [...v.fichas.aliados, ...v.fichas.inimigos].every(x => !x.carregando);
+      if (lidos) clearInterval(laçoAoVivo);
+    }
+  }, 1500);
+}
+function redesenharAba() {
+  ultimo = ""; ultimaTela = ""; document.getElementById("tela").replaceChildren();
+  desenhar(Object.assign({}, antes, { eventos: [] }));
+}
+document.getElementById("busca").onsubmit = async ev => {
+  ev.preventDefault();
+  const campo = document.getElementById("busca-txt"), form = document.getElementById("busca");
+  const id = campo.value.trim();
+  if (!id) return;
+  form.classList.add("carregando");
+  const r = await comPrazo(api().buscar_jogador ? api().buscar_jogador(id) : null, 120000, { erro: "A busca demorou demais" });
+  form.classList.remove("carregando");
+  if (!r || r.erro) { toast("erro", (r && r.erro) || "Não achei esse jogador"); return; }
+  perfilBuscado = r; campo.value = ""; campo.blur();
+  if (aba !== "inicio") trocarAba("inicio"); else { ultimo = ""; ultimaTela = ""; document.getElementById("tela").replaceChildren(); desenhar(Object.assign({}, antes, { eventos: [] })); }
+};
+function voltarAoMeuPerfil() {
+  perfilBuscado = null; aoVivo = null; ultimo = ""; ultimaTela = ""; document.getElementById("tela").replaceChildren();
+  desenhar(Object.assign({}, antes, { eventos: [] }));
+}
+
+function secoesInicio(d) {
+  if (aoVivo) return [{ chave: "ao-vivo", retrato: aoVivo.nome, criar: () => {
+    const w = el("div", "ao-vivo");
+    const topo = el("div", "partida-topo");
+    const volta = el("button", "btn", "← Perfil"); volta.onclick = () => { aoVivo = null; redesenharAba(); };
+    const min = aoVivo.info.inicio ? Math.max(0, Math.round((Date.now() / 1000 - aoVivo.info.inicio) / 60)) : null;
+    topo.append(volta, el("h1", null, `Partida ao vivo de ${aoVivo.nome}`), el("span", null, `${aoVivo.info.fila}${min != null ? ` · ${min} min de jogo` : ""}`));
+    w.append(topo, cardConfronto(aoVivo.fichas));
+    return w;
+  } }];
+  const p = perfilBuscado || perfilCache;
+  if (d.tela === "fechado") return [{ chave: "fechado", retrato: "", criar: () => telaVazia(emblemaGrande(false), "Abra o cliente do LoL", "Eu conecto sozinho assim que ele abrir.") }];
+  if (!p) {
+    carregarPerfil();
+    return [{ chave: "carregando", retrato: "", criar: () => telaVazia(emblemaGrande(true), "Carregando seu perfil", "Lendo seu elo e suas últimas partidas no cliente.") }];
+  }
+  return [{ chave: "inicio" + (p.eu ? "" : "-busca"), retrato: retrato(p), criar: () => {
+    const g = el("div", "inicio");
+    // coluna 1: perfil e elo
+    const c1 = el("div");
+    const cab = el("div", "cx entra-i");
+    const topo = el("div", "perfil-topo");
+    const ic = el("div", "perfil-ic");
+    ic.appendChild(icone({ nome: p.nome || "Você", icone: p.icone }, 72));
+    if (p.nivel) ic.appendChild(el("em", null, String(p.nivel)));
+    const nome = el("div", "perfil-nome");
+    nome.append(el("b", null, p.nome || "Você"), el("span", null, p.tag ? "#" + p.tag : ""));
+    topo.append(ic, nome);
+    cab.appendChild(topo);
+    if (!p.eu) {
+      const de = el("div", "perfil-de");
+      const volta = el("button", "btn", "← Meu perfil"); volta.onclick = voltarAoMeuPerfil;
+      de.append(volta, el("span", "fonte-dado", p.fonte === "riot" ? "partidas pela API da Riot" : "partidas pelo cliente"));
+      cab.appendChild(de);
+      if (p.ao_vivo) {
+        const vivo = el("button", "btn forte vivo-bt");
+        vivo.innerHTML = `<i></i> Em partida agora · ${p.ao_vivo.fila}`;
+        vivo.onclick = () => abrirAoVivo(p);
+        cab.appendChild(vivo);
+      }
+    }
+    c1.append(cab, blocoElo("Ranqueada Solo/Duo", p.solo), blocoElo("Ranqueada Flex", p.flex));
+    // coluna 2: partidas
+    const c2 = el("div");
+    const rec = el("div", "cx recentes entra-i");
+    const rc = el("div", "cx-cab");
+    rc.append(el("h2", null, "Partidas recentes"), el("small", null, `${p.partidas.length} partidas`));
+    const lista = el("div", "lista");
+    if (!p.partidas.length) lista.appendChild(el("div", "elo-vazio", "Nenhuma partida no histórico ainda."));
+    p.partidas.forEach((j, i) => lista.appendChild(linhaJogo(j, i)));
+    rec.append(rc, lista);
+    c2.appendChild(rec);
+    // coluna 3: resumo e campeões
+    const c3 = el("div");
+    if (p.resumo) {
+      const r = p.resumo, rx = el("div", "cx entra-i");
+      const h = el("div", "cx-cab"); h.append(el("h2", null, `Últimas ${r.jogos}`), el("small", null, `${r.vitorias}V ${r.derrotas}D`));
+      const linha = el("div", "resumo-cx");
+      linha.appendChild(anelTaxa(r.taxa, 64));
+      const t = el("div");
+      const k = el("div", "kda-med"); k.innerHTML = `${r.k} / <i>${r.d}</i> / ${r.a}`;
+      t.append(k, el("div", "elo-sub", `${r.kda.toFixed(2)}:1 KDA`));
+      linha.appendChild(t);
+      rx.append(h, linha);
+      c3.appendChild(rx);
+    }
+    const cc = el("div", "cx entra-i");
+    const ch = el("div", "cx-cab"); ch.append(el("h2", null, "Campeões"), el("small", null, "últimas 20"));
+    cc.appendChild(ch);
+    if (!p.campeoes.length) cc.appendChild(el("div", "elo-vazio", "Jogue algumas partidas para ver aqui."));
+    p.campeoes.forEach(c => {
+      const l = el("div", "camp-linha");
+      l.appendChild(icone({ nome: c.nome, icone: c.icone }, 34));
+      const n = el("div"); n.append(el("b", null, c.nome), el("small", null, `${c.kda.toFixed(2)} KDA`));
+      const tx = el("div", "tx " + (c.taxa >= 60 ? "alta" : c.taxa >= 50 ? "boa" : "baixa"), c.taxa + "%");
+      tx.appendChild(el("small", null, `${c.jogos} ${c.jogos === 1 ? "jogo" : "jogos"}`));
+      l.append(n, tx);
+      cc.appendChild(l);
+    });
+    c3.appendChild(cc);
+    g.append(c1, c2, c3);
+    return g;
+  } }];
+}
+
+function secoesHistorico(d) {
+  if (!d.ultima) return [{ chave: "sem-hist", retrato: "", criar: () => telaVazia(emblemaGrande(true), "Nenhuma partida revisada ainda", "Depois de cada partida eu mostro aqui o resumo e cada morte sua, com o botão para ver no replay.") }];
+  return [{ chave: "hist", retrato: retrato(d.ultima), criar: () => {
+    const g = el("div", "historico-tela");
+    const col = el("div"); col.style.display = "flex"; col.style.flexDirection = "column"; col.style.gap = "12px";
+    col.appendChild(ultimaPartida(d.ultima));
+    const c = d.ultima.comparacao;
+    if (c && c.itens.length) {
+      const cx = el("div", "cx comparacao entra-i");
+      const h = el("div", "cx-cab"); h.append(el("h2", null, "Você contra a sua média"), el("small", null, `${c.jogos} ${c.base}`));
+      cx.appendChild(h);
+      c.itens.forEach(it => {
+        const l = el("div", "linha-cmp");
+        const t = el("div"); t.append(el("b", null, it.valor), el("small", null, ` ${it.nome}`));
+        l.append(t, el("small", null, `média ${it.media}`),
+                 el("span", "dif " + (it.bom ? "bom" : "ruim"), (it.dif > 0 ? "+" : "") + it.dif + "%"));
+        cx.appendChild(l);
+      });
+      col.appendChild(cx);
+    }
+    const col2 = el("div"); col2.style.display = "flex"; col2.style.flexDirection = "column"; col2.style.gap = "12px";
+    const rv = d.ultima.revisao;
+    if (rv) {
+      const cx = el("div", "cx revisao entra-i");
+      const h = el("div", "cx-cab"); h.append(el("h2", null, rv.rival ? `Você contra ${rv.rival}` : "Sua partida"), el("small", null, "pela API da Riot"));
+      cx.appendChild(h);
+      const topo = el("div", "rev-topo");
+      [["Participação em abates", rv.participacao], ["Sua parte do dano do time", rv.parte_dano]].forEach(([n, v]) => {
+        const b = el("div", "rev-num"); b.append(anelTaxa(v, 52, "var(--brasa)"), el("small", null, n)); topo.appendChild(b);
+      });
+      cx.appendChild(topo);
+      const tab = el("div", "rev-tab");
+      tab.append(el("span", "rev-h"), el("span", "rev-h", "Você"), el("span", "rev-h", rv.rival || "Oponente"));
+      rv.itens.forEach(it => {
+        tab.append(el("span", "rev-n", it.nome),
+                   el("b", it.bom === true ? "bom" : it.bom === false ? "ruim" : "", it.eu),
+                   el("span", "rev-r", it.rival ?? "–"));
+      });
+      cx.appendChild(tab);
+      col2.appendChild(cx);
+    }
+    col2.appendChild(cardMortes(d.ultima));
+    g.append(col, col2);
+    return g;
+  } }];
 }
 
 // ===================================================================== desenho principal
@@ -1637,7 +2073,7 @@ async function desenhar(d) {
   } else faixa.hidden = true;
   marcarAuto(d.auto);
   const copia = Object.assign({}, d); delete copia.eventos; delete copia.tarefa;
-  const chave = JSON.stringify(copia);
+  const chave = aba + JSON.stringify(copia);
   if (chave === ultimo || trocandoTela) return;
   const faseAntes = antes.fase;
   if (d.tela === "esperando" && d.fase !== faseAntes && faseAntes !== undefined) document.getElementById("tela").scrollTop = 0;
@@ -1648,11 +2084,22 @@ async function desenhar(d) {
   const st = document.getElementById("status");
   const novoStatus = (d.tela === "esperando" && fases[d.fase]) || status[d.tela] || "";
   if (st.textContent !== novoStatus) { st.textContent = novoStatus; st.classList.remove("troca"); void st.offsetWidth; st.classList.add("troca"); }
+  st.classList.toggle("st-ok", d.tela === "esperando" && !emAndamento(d));
+  st.classList.toggle("st-vivo", emAndamento(d));
+  // a aba Partida abre sozinha quando a fila/seleção/partida começa; ao terminar volta para o Histórico
+  const agoraAtivo = emAndamento(d), antesAtivo = emAndamento(antes);
+  if (agoraAtivo && !antesAtivo && aba !== "partida") { aba = "partida"; ultimaTela = ""; document.getElementById("tela").replaceChildren(); }
+  if (!agoraAtivo && antesAtivo && antes.tela) { aba = d.ultima ? "historico" : "inicio"; ultimaTela = ""; document.getElementById("tela").replaceChildren(); carregarPerfil(true); }
+  document.querySelectorAll(".nav-bt[data-aba]").forEach(b => {
+    b.classList.toggle("on", b.dataset.aba === aba);
+    if (b.dataset.aba === "partida") b.classList.toggle("vivo", agoraAtivo);
+  });
+  document.getElementById("titulo-aba").textContent = TITULO_ABA[aba];
   desenharEmblema(document.getElementById("emblema"),
     estadosCabecas(d) || (d.tela === "esperando" ? ["feita", "feita", "feita"] : null), antes.tela === d.tela);
 
   const tela = document.getElementById("tela");
-  const tipoTela = d.tela === "selecao" ? "selecao" : "fora";
+  const tipoTela = aba !== "partida" ? aba : d.tela === "selecao" ? "selecao" : "fora";
   const primeira = tipoTela !== ultimaTela;
   if (primeira && ultimaTela && MOVIMENTO && tela.children.length) {
     // a tela velha sai antes de a nova entrar
@@ -1666,14 +2113,17 @@ async function desenhar(d) {
   ultimaTela = tipoTela;
   if (primeira) { inimigosAntes = []; tela.scrollTop = 0; }
   const emPartida = d.tela === "esperando" && (d.fase === "InProgress" || d.fase === "GameStart");
-  const largo = tipoTela === "selecao" || emPartida;
-  document.body.classList.toggle("partida", emPartida);
+  const largo = true;          // a janela é sempre larga agora
+  document.body.classList.toggle("partida", emPartida && aba === "partida");
+  document.body.dataset.aba = tipoTela;
   if (largo !== document.body.classList.contains("largo")) {
     document.body.classList.toggle("largo", largo);
     try { api().modo_janela && api().modo_janela(largo ? "largo" : "fino"); } catch (e) {}
     tela.replaceChildren();
   }
   if (tipoTela === "selecao") desenharColunas(tela, secoesSelecao(d), primeira);
+  else if (tipoTela === "inicio") reconciliar(tela, secoesInicio(d), primeira);
+  else if (tipoTela === "historico") reconciliar(tela, secoesHistorico(d), primeira);
   else reconciliar(tela, secoesFora(d), primeira);
   antes = d;
 }
@@ -1930,7 +2380,7 @@ const CATEGORIAS_CFG = [
   ["selecao", "Seleção de campeões", "Fila, escolha automática e a build que vai para o cliente",
    ["Fila", "Seleção automática", "Build"], '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'],
   ["monos", "Monos e matchups", "Quem você copia e o que fazer contra cada campeão",
-   ["Monos", "Seus matchups", "Histórico"], '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'],
+   ["Monos", "Chave da Riot", "Seus matchups", "Histórico"], '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'],
   ["partida", "Durante a partida", "Atalho para o Hydra e replay das suas mortes",
    ["Durante a partida", "Replay"], '<rect x="2" y="6" width="20" height="12" rx="3"/><path d="M7 12h4M9 10v4M15 11h.01M18 13h.01"/>'],
   ["perfil", "Discord e visual", "Seu status para os amigos e a cara do cliente",
@@ -2055,6 +2505,41 @@ function listaCampeoes(titulo, sub, chave, lista, todos, set, tipo) {
   return box;
 }
 
+const ROTAS_CFG = [["top", "Top"], ["jungle", "Selva"], ["middle", "Mid"], ["bottom", "Atirador"], ["utility", "Suporte"]];
+function tabelaRotas(cfg, todos, set) {
+  const t = el("div", "tab-rotas");
+  t.append(el("span", "tr-h"), el("span", "tr-h", "Jogar com"), el("span", "tr-h", "Banir"));
+  const picks = Object.assign({}, cfg.auto_pick_rotas || {}), bans = Object.assign({}, cfg.auto_ban_rotas || {});
+  const dl = document.getElementById("dl-rotas") || (() => {
+    const x = el("datalist"); x.id = "dl-rotas"; (todos || []).forEach(n => { const o = el("option"); o.value = n; x.appendChild(o); });
+    document.body.appendChild(x); return x;
+  })();
+  const campo = (mapa, chaveCfg, rota) => {
+    const box = el("label", "tr-campo");
+    const ic = el("span", "tr-ic");
+    const inp = el("input"); inp.setAttribute("list", dl.id); inp.placeholder = "—"; inp.value = (mapa[rota] || [])[0] || "";
+    inp.setAttribute("aria-label", `${chaveCfg === "auto_pick_rotas" ? "Jogar com" : "Banir"} na rota ${rota}`);
+    const mostrar = () => { ic.replaceChildren(); if (inp.value && todos.includes(inp.value)) ic.appendChild(icone({ nome: inp.value }, 26)); };
+    mostrar();
+    const salvar = () => {
+      const v = inp.value.trim();
+      const certo = todos.find(n => n.toLowerCase() === v.toLowerCase());
+      if (v && !certo) { box.classList.add("errado"); return; }
+      box.classList.remove("errado");
+      inp.value = certo || "";
+      if (certo) mapa[rota] = [certo]; else delete mapa[rota];
+      set(chaveCfg, mapa); mostrar();
+    };
+    inp.onchange = salvar; inp.onblur = salvar;
+    box.append(ic, inp);
+    return box;
+  };
+  ROTAS_CFG.forEach(([r, nome]) => {
+    t.append(el("b", "tr-rota", nome), campo(picks, "auto_pick_rotas", r), campo(bans, "auto_ban_rotas", r));
+  });
+  return t;
+}
+
 function opcaoChave(rotulo, sub, ligado, aoMudar) {
   const o = el("button", "opcao");
   const t = el("span", null, rotulo);
@@ -2101,26 +2586,31 @@ async function montarPainel(campeaoSugerido) {
 
   const sAuto = el("div", "secao");
   sAuto.appendChild(el("h3", null, "Seleção automática"));
-  sAuto.appendChild(el("p", null, "Deixe escolhido antes da fila: com quem você vai jogar e quem vai banir. Na sua vez, eu marco o primeiro da lista que estiver livre. Se você marcar outro na mão, eu não troco."));
+  sAuto.appendChild(el("p", null, "Escolha um campeão para jogar e um para banir em cada rota. Eu uso o da rota que o jogo te der."));
   const todosCamps = await api().campeoes().catch(() => []) || [];
-  sAuto.appendChild(listaCampeoes("Vou jogar com", "Em ordem: se o 1º for banido ou pego, vai o 2º", "auto_pick_lista", cfg.auto_pick_lista || [], todosCamps, set, "pick"));
-  sAuto.appendChild(listaCampeoes("Vou banir", "Em ordem: se o 1º já tiver saído, vai o 2º", "auto_ban_lista", cfg.auto_ban_lista || [], todosCamps, set, "ban"));
-  sAuto.appendChild(opcaoChave("Banir sozinho", "Marca o primeiro livre da lista \"Vou banir\"", !!cfg.auto_banir, v => set("auto_banir", v)));
-  sAuto.appendChild(opcaoChave("Escolher o campeão sozinho", "Marca o primeiro livre da lista \"Vou jogar com\". Já mostra ele na fase de planejamento", !!cfg.auto_escolher, v => set("auto_escolher", v)));
+  sAuto.appendChild(tabelaRotas(cfg, todosCamps, set));
+  const reserva = el("details", "reserva");
+  reserva.appendChild(el("summary", null, "Reserva: se o da rota já tiver saído"));
+  reserva.appendChild(listaCampeoes("Jogar com (reserva)", "Em ordem, para qualquer rota", "auto_pick_lista", cfg.auto_pick_lista || [], todosCamps, set, "pick"));
+  reserva.appendChild(listaCampeoes("Banir (reserva)", "Em ordem, para qualquer rota", "auto_ban_lista", cfg.auto_ban_lista || [], todosCamps, set, "ban"));
+  sAuto.appendChild(reserva);
+  sAuto.appendChild(opcaoChave("Banir sozinho", "Marca o ban da sua rota na sua vez", !!cfg.auto_banir, v => set("auto_banir", v)));
+  sAuto.appendChild(opcaoChave("Escolher o campeão sozinho", "Marca o pick da sua rota. Já mostra ele na fase de planejamento", !!cfg.auto_escolher, v => set("auto_escolher", v)));
   sAuto.appendChild(opcaoChave("Se nenhum da lista estiver livre, usar a sugestão do Hydra", "Senão, eu não marco nada e deixo com você", cfg.auto_usar_sugestao !== false, v => set("auto_usar_sugestao", v)));
-  sAuto.appendChild(opcaoChave("Confirmar sozinho", "Trava o que estiver marcado (o meu ou o seu) perto do fim do tempo", !!cfg.auto_confirmar, v => set("auto_confirmar", v)));
+  sAuto.appendChild(opcaoChave("Confirmar sozinho", "Trava o ban e o pick que estiverem marcados", !!cfg.auto_confirmar, v => set("auto_confirmar", v)));
   const oc = el("div", "opcao");
-  const lc = el("span", null, "Confirmar quando faltarem"); const sc = el("small", null, (cfg.confirmar_com || 8) + " segundos para o fim da sua vez"); lc.appendChild(sc);
-  const rc = el("input"); rc.type = "range"; rc.min = 3; rc.max = 25; rc.step = 1; rc.value = cfg.confirmar_com || 8;
-  rc.setAttribute("aria-label", "Segundos antes de confirmar");
-  rc.oninput = () => sc.textContent = rc.value + " segundos para o fim da sua vez";
+  const txtConf = v => +v === 0 ? "Na hora, logo depois de marcar" : v + " segundos antes do fim da sua vez";
+  const lc = el("span", null, "Quando confirmar"); const sc = el("small", null, txtConf(cfg.confirmar_com || 0)); lc.appendChild(sc);
+  const rc = el("input"); rc.type = "range"; rc.min = 0; rc.max = 25; rc.step = 1; rc.value = cfg.confirmar_com || 0;
+  rc.setAttribute("aria-label", "Quando confirmar");
+  rc.oninput = () => sc.textContent = txtConf(rc.value);
   rc.onchange = () => set("confirmar_com", +rc.value);
   oc.append(lc, rc); sAuto.appendChild(oc);
   corpo.appendChild(sAuto);
 
   const s3 = el("div", "secao"); s3.id = "sec-monos";
   s3.appendChild(el("h3", null, "Monos"));
-  s3.appendChild(el("p", null, "Jogadores que você quer copiar. Eu leio as partidas recentes deles pelo cliente e monto a build que mais usam com cada campeão."));
+  s3.appendChild(el("p", null, "Jogadores que você copia: a build vem do que eles mais usam com cada campeão."));
   const lista = el("div"); s3.appendChild(lista);
   const nomes = await api().campeoes();
   const dl = el("datalist"); dl.id = "lista-campeoes";
@@ -2147,6 +2637,55 @@ async function montarPainel(campeaoSugerido) {
   corpo.appendChild(s3);
   await desenharMonos(lista);
 
+  const sR = el("div", "secao");
+  sR.appendChild(el("h3", null, "Chave da Riot"));
+  sR.appendChild(el("p", null, "Com ela os monos leem até 100 partidas cada, em vez das poucas que o cliente mostra. Fica só no seu PC."));
+  const caixaR = el("div", "chave-riot"); sR.appendChild(caixaR);
+  const horasAte = ts => Math.max(0, Math.round((ts * 1000 - Date.now()) / 3600000));
+  async function desenharChave(msg, erro) {
+    const info = window.pywebview ? await api().info_chave_riot() : { tem: false };
+    caixaR.replaceChildren();
+    if (info.tem) {
+      const linha = el("div", "opcao");
+      const t = el("div");
+      t.appendChild(el("b", null, `Chave salva ••••${info.final}`));
+      const sub = info.vencida ? "Venceu. Gere outra no portal da Riot e cole aqui."
+        : info.vence_em ? `Vence em cerca de ${horasAte(info.vence_em)} h (as chaves de desenvolvimento duram 24 h)` : "Chave sem vencimento";
+      const ps = el("p", null, sub); if (info.vencida) ps.style.color = "#ff8c97";
+      t.appendChild(ps);
+      const bts = el("div", "linha-botoes");
+      const trocar = el("button", "btn", "Trocar");
+      const tirar = el("button", "btn", "Remover");
+      trocar.onclick = () => desenharForm(); tirar.onclick = async () => { await api().remover_chave_riot(); desenharChave("Chave removida."); };
+      bts.append(trocar, tirar);
+      linha.append(t, bts);
+      caixaR.appendChild(linha);
+      if (info.vencida) desenharForm(true);
+    } else desenharForm();
+    if (msg) { const m = el("div", erro ? "erro-campo" : "ok-campo", msg); caixaR.appendChild(m); }
+  }
+  function desenharForm(manter) {
+    if (!manter) caixaR.replaceChildren();
+    const campoR = el("div", "campo");
+    const inR = el("input"); inR.type = "password"; inR.placeholder = "RGAPI-…"; inR.autocomplete = "off"; inR.spellcheck = false;
+    inR.setAttribute("aria-label", "Chave da API da Riot");
+    const salvarR = el("button", "btn forte", "Salvar");
+    const portal = el("button", "btn", "Gerar chave");
+    portal.onclick = () => api().abrir_portal_riot();
+    salvarR.onclick = async () => {
+      salvarR.disabled = true; salvarR.textContent = "Testando…";
+      const r = await api().definir_chave_riot(inR.value);
+      inR.value = "";
+      salvarR.disabled = false; salvarR.textContent = "Salvar";
+      desenharChave(r.msg, !r.ok);
+    };
+    inR.onkeydown = e => { if (e.key === "Enter") salvarR.click(); };
+    campoR.append(inR, salvarR, portal);
+    caixaR.appendChild(campoR);
+  }
+  corpo.appendChild(sR);
+  desenharChave();
+
   const s4 = el("div", "secao");
   s4.appendChild(el("h3", null, "Histórico"));
   s4.appendChild(el("p", null, "Puxa suas últimas 30 partidas do cliente para o histórico já começar com dados."));
@@ -2157,7 +2696,7 @@ async function montarPainel(campeaoSugerido) {
 
   const s6 = el("div", "secao");
   s6.appendChild(el("h3", null, "Replay"));
-  s6.appendChild(el("p", null, "Para abrir o replay direto na hora da sua morte, a API de replay do LoL precisa estar ligada. Eu ligo no game.cfg e guardo uma cópia do arquivo original."));
+  s6.appendChild(el("p", null, "Abre o replay na hora exata de cada morte sua. Precisa da API de replay ligada (eu guardo uma cópia do game.cfg)."));
   const st = el("div", "status-replay", "Verificando…"); s6.appendChild(st);
   const br = el("button", "btn", "Ligar API de replay");
   const mostrarStatus = v => {
@@ -2198,16 +2737,15 @@ async function montarPainel(campeaoSugerido) {
     document.addEventListener("keydown", ouvir, true);
   };
   oAt.append(lAt, bAt); s10.appendChild(oAt);
-  s10.appendChild(el("p", null, "Funciona em qualquer modo de exibição. Em Sem bordas, o Hydra aparece por cima do jogo. Em Tela cheia, o jogo vai para o fundo enquanto o Hydra está aberto (como no Alt+Tab) e volta sozinho quando você aperta o atalho de novo."));
+  s10.appendChild(el("p", null, "Funciona com o jogo em tela cheia ou sem bordas."));
   corpo.appendChild(s10);
 
   const s7 = el("div", "secao");
   s7.appendChild(el("h3", null, "Visual Hydra no cliente"));
-  s7.appendChild(el("p", null, "Coloca o seu ícone e o seu fundo de perfil mais vermelhos e o status 🔴 Hydra no chat. Eu guardo o que você usava para poder voltar."));
+  s7.appendChild(el("p", null, "Ícone, fundo de perfil e status 🔴 Hydra no cliente. Dá para voltar ao que era antes."));
   const est = el("div", "visual-estado" + (cfg.visual_ativo ? " on" : ""));
   est.append(el("span", "ponto"), el("span", null, cfg.visual_ativo ? "Visual Hydra ativo" : "Visual Hydra desligado"));
   s7.appendChild(est);
-  s7.appendChild(opcaoChave("Encaixar o Hydra na lateral do cliente", "A janela gruda no cliente e acompanha quando ele se move", cfg.encaixar, v => set("encaixar", v)));
   const area = el("div"); s7.appendChild(area);
   const botoes = el("div", "linha-botoes");
   const bAtivar = el("button", "btn forte", cfg.visual_ativo ? "Escolher de novo" : "Ativar visual Hydra");
@@ -2315,7 +2853,11 @@ document.getElementById("fechar").onclick = () => window.pywebview && window.pyw
 // ===================================================================== demonstração (abrindo no navegador, sem o Python)
 const DEMO = {
   tela: "selecao", rota: "middle", eu: "Ahri", travado: true, aviso: null, splash: null, auto: true, fonte: "monos",
-  time: [{ nome: "Garen", travado: true }, { nome: "Lee Sin", travado: true }, { nome: "Ahri", travado: true, eu: true }, { nome: "Jinx", travado: false }, {}],
+  time: [{ nome: "Garen", travado: true, puuid: "a", ficha: { elo: { texto: "Platina IV", tier: "PLATINUM" }, taxa: 45, jogos: 20, marcas: [{ tipo: "perigo-deles", texto: "Tiltado? 3 derrotas seguidas" }] } },
+         { nome: "Lee Sin", travado: true, puuid: "b", ficha: { elo: { texto: "Esmeralda IV", tier: "EMERALD" }, taxa: 55, jogos: 20, marcas: [{ tipo: "perigo-deles", texto: "Autofill: joga 80% de mid" }] } },
+         { nome: "Ahri", travado: true, eu: true },
+         { nome: "Jinx", travado: false, puuid: "c", ficha: { elo: { texto: "Platina III", tier: "PLATINUM" }, taxa: 62, jogos: 20, marcas: [{ tipo: "forte", texto: "Em alta: 4 vitórias seguidas" }] } },
+         { puuid: "d" }],
   inimigos: [{ nome: "Yasuo" }, { nome: "Vi" }, {}, {}, {}],
   banidos: [{ nome: "Zed" }, { nome: "Fizz" }, { nome: "Malphite" }, { nome: "Talon" }],
   ban: { feito: { nome: "Talon" }, outras: [] },
@@ -2323,6 +2865,7 @@ const DEMO = {
   build: { campeao: "Ahri", contra: "Yasuo", itens: [{ nome: "Companheiro de Luden" }, { nome: "Sapatos do Feiticeiro" }, { nome: "Tormento de Liandry" }],
     runas: [{ nome: "Eletrocutar" }, { nome: "Gosto de Sangue" }], dica: "Segure o Encanto para depois da parede de vento." },
   build_monos: { campeao: "Ahri", jogos: 46, taxa: 61, jogadores: ["MonoAhri#BR1", "Raposa#KR1"],
+    habilidades: { maximizar: ["Q", "W", "E"], inicio: ["Q", "E", "W"], jogos: 15, taxa: 87 },
     itens: [{ nome: "Companheiro de Luden", uso: 96 }, { nome: "Sapatos do Feiticeiro", uso: 88 }, { nome: "Capuz da Morte de Rabadon", uso: 74 }, { nome: "Cajado do Vazio", uso: 52 }, { nome: "Ampulheta de Zhonya", uso: 41 }],
     runas: [{ nome: "Eletrocutar" }, { nome: "Golpe Desleal" }, { nome: "Globos Oculares" }, { nome: "Caçador Supremo" }, { nome: "Manaflux" }, { nome: "Transcendência" }],
     feiticos: [{ nome: "Flash" }, { nome: "Incendiar" }] },
@@ -2334,7 +2877,7 @@ const DEMO = {
   ajustes: [{ texto: "Inimigo 81% dano físico", item: { nome: "Ampulheta de Zhonya" }, ja_tinha: true }],
   historico: { contra: [{ nome: "Yasuo", v: 3, d: 5, taxa: 38, kda: 2.1, cs_min: 6.1 }], meu: { nome: "Ahri", v: 24, d: 17, taxa: 59, kda: 3.4, cs_min: 7.2 } }
 };
-let demoCfg = { auto_pick_lista: ["Ahri", "Syndra"], auto_ban_lista: ["Zed", "Yasuo"], auto_usar_sugestao: true, auto_banir: true, auto_escolher: true, auto_confirmar: false, confirmar_com: 8, atalho_ligado: true, atalho_partida: "Ctrl+Tab", aceitar_automatico: true, importar_runas: true, importar_itens: true, atraso_segundos: 2, fonte_build: "monos", build_adaptativa: true, encaixar: true, visual_ativo: false, status_discord: true };
+let demoCfg = { auto_pick_lista: ["Ahri", "Syndra"], auto_ban_lista: ["Zed", "Yasuo"], auto_usar_sugestao: true, auto_banir: true, auto_escolher: true, auto_confirmar: true, confirmar_com: 0, auto_pick_rotas: { middle: ["Ahri"], top: ["Garen"] }, auto_ban_rotas: { middle: ["Zed"], top: ["Darius"], utility: ["Pyke"] }, atalho_ligado: true, atalho_partida: "Ctrl+Tab", aceitar_automatico: true, importar_runas: true, importar_itens: true, atraso_segundos: 2, fonte_build: "monos", build_adaptativa: true, encaixar: true, visual_ativo: false, status_discord: true };
 let demoMonos = { Ahri: ["MonoAhri#BR1", "Raposa#KR1"], Yasuo: ["Vento#BR1"] };
 const DEMO_FICHAS = (() => {
   const E = (texto, tier, pdl, v, d) => ({ texto, tier, pdl, vitorias: v, derrotas: d, taxa: Math.round(100 * v / (v + d)) });
@@ -2343,16 +2886,16 @@ const DEMO_FICHAS = (() => {
     id: 1,
     aliados: [
       { nome: "Leão#BR1", campeao: "Garen", rota: "top", jogos: 20, com_campeao: 4, taxa: 45, sequencia: -1, elo: E("Platina IV", "PLATINUM", 12, 61, 66), feiticos: F("Flash", "Teleporte"), marcas: [] },
-      { nome: "Mato#BR1", campeao: "Lee Sin", rota: "jungle", jogos: 20, com_campeao: 11, taxa: 55, sequencia: 3, elo: E("Esmeralda IV", "EMERALD", 40, 88, 79), feiticos: F("Golpear", "Flash"), marcas: [{ tipo: "forte", texto: "3 vitórias seguidas" }] },
-      { eu: true, campeao: "Ahri", rota: "middle", jogos: 20, com_campeao: 17, taxa: 60, sequencia: 2, elo: E("Platina II", "PLATINUM", 45, 70, 58), feiticos: F("Flash", "Incendiar"), marcas: [{ tipo: "forte", texto: "Mono Ahri" }] },
+      { nome: "Mato#BR1", campeao: "Lee Sin", rota: "jungle", jogos: 20, com_campeao: 11, taxa: 55, sequencia: 3, elo: E("Esmeralda IV", "EMERALD", 40, 88, 79), feiticos: F("Golpear", "Flash"), marcas: [{ tipo: "perigo-deles", texto: "Autofill: joga 80% de mid" }], maestria: { nivel: 3, pontos: 9000 }, nivel: 97 },
+      { eu: true, campeao: "Ahri", rota: "middle", jogos: 20, com_campeao: 17, taxa: 60, sequencia: 2, elo: E("Platina II", "PLATINUM", 45, 70, 58), feiticos: F("Flash", "Incendiar"), marcas: [{ tipo: "forte", texto: "Mono Ahri" }], maestria: { nivel: 9, pontos: 287000 }, nivel: 312 },
       { nome: "Tiro#BR1", campeao: "Jinx", rota: "bottom", jogos: 20, com_campeao: 7, taxa: 50, sequencia: 1, elo: E("Platina III", "PLATINUM", 77, 40, 41), feiticos: F("Flash", "Curar"), marcas: [], duo: ["Lulu"] },
       { nome: "Fada#BR1", campeao: "Lulu", rota: "utility", jogos: 20, com_campeao: 9, taxa: 52, sequencia: 0, elo: E("Ouro I", "GOLD", 88, 102, 97), feiticos: F("Flash", "Exaustão"), marcas: [], duo: ["Jinx"] }],
     inimigos: [
-      { nome: "Muralha#BR1", campeao: "Malphite", rota: "top", jogos: 20, com_campeao: 6, taxa: 40, sequencia: -4, elo: E("Platina III", "PLATINUM", 20, 50, 61), feiticos: F("Flash", "Teleporte"), marcas: [{ tipo: "perigo-deles", texto: "4 derrotas seguidas" }] },
+      { nome: "Muralha#BR1", campeao: "Malphite", rota: "top", jogos: 20, com_campeao: 6, taxa: 40, sequencia: -4, elo: E("Platina III", "PLATINUM", 20, 50, 61), feiticos: F("Flash", "Teleporte"), marcas: [{ tipo: "perigo-deles", texto: "Tiltado? 4 derrotas seguidas" }], maestria: { nivel: 5, pontos: 48000 }, nivel: 211 },
       { nome: "Mestre#BR1", campeao: "Master Yi", rota: "jungle", jogos: 20, com_campeao: 0, taxa: 50, sequencia: 1, elo: E("Platina I", "PLATINUM", 3, 33, 30), feiticos: F("Golpear", "Flash"), marcas: [{ tipo: "perigo-deles", texto: "Primeira vez de Master Yi nas últimas 20" }], duo: ["Vayne"] },
-      { nome: "Ventania#BR1", campeao: "Yasuo", rota: "middle", jogos: 20, com_campeao: 16, taxa: 55, sequencia: 1, elo: E("Diamante IV", "DIAMOND", 30, 140, 121), feiticos: F("Flash", "Incendiar"), marcas: [{ tipo: "forte", texto: "Mono Yasuo" }] },
-      { nome: "Pistoleira#BR1", campeao: "Vayne", rota: "bottom", jogos: 20, com_campeao: 9, taxa: 65, sequencia: 5, elo: E("Platina I", "PLATINUM", 61, 59, 44), feiticos: F("Flash", "Curar"), marcas: [{ tipo: "forte", texto: "5 vitórias seguidas" }], duo: ["Master Yi"] },
-      { nome: "Gancho#BR1", campeao: "Blitzcrank", rota: "utility", jogos: 20, com_campeao: 12, taxa: 48, sequencia: -1, elo: null, feiticos: F("Flash", "Incendiar"), marcas: [] }]
+      { nome: "Ventania#BR1", campeao: "Yasuo", rota: "middle", jogos: 20, com_campeao: 16, taxa: 55, sequencia: 1, elo: E("Diamante IV", "DIAMOND", 30, 140, 121), feiticos: F("Flash", "Incendiar"), marcas: [{ tipo: "forte", texto: "Especialista: 412 mil de maestria" }, { tipo: "forte", texto: "Mono Yasuo" }], maestria: { nivel: 10, pontos: 412000 }, nivel: 388 },
+      { nome: "Pistoleira#BR1", campeao: "Vayne", rota: "bottom", jogos: 20, com_campeao: 9, taxa: 65, sequencia: 5, elo: E("Platina I", "PLATINUM", 61, 59, 44), feiticos: F("Flash", "Curar"), marcas: [{ tipo: "forte", texto: "Em alta: 5 vitórias seguidas" }], duo: ["Master Yi"], maestria: { nivel: 7, pontos: 96000 }, nivel: 145 },
+      { nome: "Gancho#BR1", campeao: "Blitzcrank", rota: "utility", jogos: 20, com_campeao: 12, taxa: 48, sequencia: -1, elo: E("Platina II", "PLATINUM", 50, 30, 12), feiticos: F("Flash", "Incendiar"), marcas: [{ tipo: "forte", texto: "Conta nova (nível 34) jogando bem: smurf?" }], maestria: { nivel: 4, pontos: 21000 }, nivel: 34 }]
   };
 })();
 let demoInicio = Date.now();
@@ -2364,7 +2907,27 @@ function demoPartida() {
     plano: ["Seu time escala melhor. Segurem o começo e lutem depois dos 25 minutos.", "Ponto fraco deles: Master Yi na selva (primeira vez de Master Yi nas últimas 20).", "Cuidado com Yasuo: mono Yasuo."],
     fichas: { id: 1, aliados: DEMO_FICHAS.aliados.map((j, k) => marcar(j, k)), inimigos: DEMO_FICHAS.inimigos.map((j, k) => marcar(j, k + 5)) } };
 }
+const DEMO_PERFIL = (() => {
+  const agora = Math.floor(Date.now() / 1000);
+  const J = (campeao, vitoria, k, d, a, cs, min, h, fila = "Solo/Duo", itens = ["Companheiro de Luden", "Sapatos do Feiticeiro", "Capuz da Morte de Rabadon", "Cajado do Vazio"]) =>
+    ({ campeao, vitoria, remake: false, fila, k, d, a, kda: (k + a) / Math.max(1, d), cs, cs_min: +(cs / min).toFixed(1), minutos: min,
+       quando: agora - h * 3600, itens: itens.map(n => ({ nome: n })) });
+  const partidas = [J("Ahri", true, 9, 3, 11, 212, 29, 1), J("Ahri", false, 4, 6, 7, 188, 32, 2), J("Hwei", true, 7, 2, 15, 231, 31, 4),
+    J("Ahri", true, 12, 4, 6, 240, 33, 20), J("Lissandra", false, 2, 5, 9, 160, 27, 22), J("Ahri", true, 8, 1, 9, 205, 26, 26, "Flex"),
+    J("Syndra", true, 10, 3, 4, 220, 30, 46), J("Ahri", false, 3, 7, 5, 170, 28, 48), J("Ahri", true, 6, 2, 12, 198, 25, 70, "Normal"),
+    J("Hwei", false, 5, 6, 8, 190, 34, 72)];
+  return { nome: "Yuri", tag: "BR1", nivel: 312, solo: { texto: "Platina II", tier: "PLATINUM", pdl: 45, vitorias: 70, derrotas: 58, taxa: 55 },
+    flex: { texto: "Ouro I", tier: "GOLD", pdl: 12, vitorias: 21, derrotas: 19, taxa: 53 }, partidas,
+    resumo: { jogos: 10, vitorias: 6, derrotas: 4, taxa: 60, k: 6.6, d: 3.9, a: 8.6, kda: 3.9 },
+    campeoes: [{ nome: "Ahri", jogos: 6, taxa: 67, kda: 4.1 }, { nome: "Hwei", jogos: 2, taxa: 50, kda: 3.5 },
+               { nome: "Syndra", jogos: 1, taxa: 100, kda: 4.67 }, { nome: "Lissandra", jogos: 1, taxa: 0, kda: 2.2 }] };
+})();
 const DEMO_API = {
+  perfil: async () => DEMO_PERFIL,
+  abrir_ao_vivo: async () => ({ ok: true, fila: "Solo/Duo", inicio: Date.now() / 1000 - 760 }),
+  ao_vivo: async () => ({ fichas: demoPartida().fichas }),
+  buscar_jogador: async id => Object.assign({}, DEMO_PERFIL, { puuid: "x", ao_vivo: { fila: "Solo/Duo", inicio: Date.now() / 1000 - 760 }, nome: id.split("#")[0], tag: id.split("#")[1], nivel: 145, eu: false, fonte: "riot",
+    solo: { texto: "Diamante IV", tier: "DIAMOND", pdl: 30, vitorias: 140, derrotas: 121, taxa: 54 }, flex: null }),
   estado: async () => location.hash === "#partida" ? demoPartida() : Object.assign({}, DEMO, { fonte: demoCfg.fonte_build, auto: demoCfg.aceitar_automatico, atualizacao: { versao: "1.1.0", notas: "" } }),
   obter_config: async () => demoCfg,
   definir_config: async (k, v) => { demoCfg[k] = v; return true; },
