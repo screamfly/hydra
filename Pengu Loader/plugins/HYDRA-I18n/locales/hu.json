@@ -235,5 +235,7 @@
   "OK, I understand": "Rendben, értem",
   "A game from earlier is still running": "Egy korábbi játék még fut",
   "What it means: a game you played before never closed: it still runs in the background and keeps League's files open, so Hydra could not write the skin.": "Mit jelent: egy korábban játszott játék sosem zárult be: továbbra is fut a háttérben, és nyitva tartja a League fájljait, ezért a Hydra nem tudta beírni a skint.",
-  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "Megoldás: nyisd meg a Feladatkezelőt, állítsd le a League of Legends.exe folyamatot (vagy indítsd újra a gépet), majd játssz újra."
+  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "Megoldás: nyisd meg a Feladatkezelőt, állítsd le a League of Legends.exe folyamatot (vagy indítsd újra a gépet), majd játssz újra.",
+  "Auto-accept queue": "Sor automatikus elfogadása",
+  "Accept the match automatically when the queue pops": "Automatikusan elfogadja a meccset, amikor megtalálta"
 }

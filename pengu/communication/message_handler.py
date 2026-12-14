@@ -614,6 +614,8 @@ class MessageHandler:
             )
             autostart = is_registered_for_autostart()
             hide_empty_categories = (get_config_option("General", "hide_empty_categories", "false") or "false").lower() == "true"
+            from config import is_auto_accept_enabled
+            auto_accept = is_auto_accept_enabled()
             game_path = get_config_option("General", "leaguePath") or ""
             # Only this session's errors light up Troubleshooting
             diagnostics_errors = [e for e in self._compute_diagnostics_errors() if e.get("thisSession")]
@@ -628,6 +630,7 @@ class MessageHandler:
                 "threshold": threshold,
                 "autostart": autostart,
                 "hideEmptyCategories": hide_empty_categories,
+                "autoAccept": auto_accept,
                 "gamePath": game_path,
                 "gamePathValid": path_valid,
                 "hasErrors": len(diagnostics_errors) > 0,
@@ -2847,6 +2850,10 @@ class MessageHandler:
 
             set_config_option("General", "hide_empty_categories", "true" if hide_empty_categories else "false")
             log.info(f"[SkinMonitor] Hide empty mod categories updated to {hide_empty_categories}")
+
+            auto_accept = bool(payload.get("autoAccept", False))
+            set_config_option("General", "auto_accept", "true" if auto_accept else "false")
+            log.info(f"[SkinMonitor] Auto-accept queue updated to {auto_accept}")
             
             if game_path and game_path.strip():
                 if not self._is_valid_local_league_path(game_path):

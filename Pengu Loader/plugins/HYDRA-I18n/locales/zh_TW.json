@@ -235,5 +235,7 @@
   "OK, I understand": "好的，我知道了",
   "A game from earlier is still running": "之前的遊戲仍在執行",
   "What it means: a game you played before never closed: it still runs in the background and keeps League's files open, so Hydra could not write the skin.": "這表示：你之前玩過的一場遊戲一直沒有關閉，它仍在背景執行並占用 League 的檔案，所以 Hydra 無法寫入造型。",
-  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "解決方法：開啟工作管理員，結束 League of Legends.exe（或重新啟動電腦），然後再玩一場。"
+  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "解決方法：開啟工作管理員，結束 League of Legends.exe（或重新啟動電腦），然後再玩一場。",
+  "Auto-accept queue": "自動接受佇列",
+  "Accept the match automatically when the queue pops": "找到對戰時自動接受"
 }

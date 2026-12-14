@@ -134,6 +134,12 @@ class LCU:
         """Set the selected skin using my-selection endpoint"""
         return self._skin_selection.set_my_selection_skin(skin_id)
     
+    # Matchmaking
+    def accept_ready_check(self) -> bool:
+        """Accept the match found (the ready check). True when the client took it."""
+        resp = self._api.post("/lol-matchmaking/v1/ready-check/accept", timeout=2.0)
+        return resp is not None and 200 <= resp.status_code < 300
+
     # Game mode properties (delegated to game mode handler)
     @property
     def game_session(self) -> Optional[dict]:

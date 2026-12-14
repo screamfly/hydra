@@ -235,5 +235,7 @@
   "OK, I understand": "OK, tôi hiểu rồi",
   "A game from earlier is still running": "Một trận trước đó vẫn đang chạy",
   "What it means: a game you played before never closed: it still runs in the background and keeps League's files open, so Hydra could not write the skin.": "Nghĩa là: một trận bạn chơi trước đó chưa bao giờ đóng lại: nó vẫn chạy ngầm và giữ các tệp của League mở, nên Hydra không thể ghi trang phục.",
-  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "Cách khắc phục: mở Trình quản lý tác vụ, kết thúc League of Legends.exe (hoặc khởi động lại máy), rồi chơi lại."
+  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "Cách khắc phục: mở Trình quản lý tác vụ, kết thúc League of Legends.exe (hoặc khởi động lại máy), rồi chơi lại.",
+  "Auto-accept queue": "Tự động chấp nhận hàng chờ",
+  "Accept the match automatically when the queue pops": "Tự động chấp nhận trận khi tìm thấy"
 }

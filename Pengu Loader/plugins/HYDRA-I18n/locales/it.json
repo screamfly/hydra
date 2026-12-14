@@ -235,5 +235,7 @@
   "OK, I understand": "OK, ho capito",
   "A game from earlier is still running": "Una partita precedente è ancora in esecuzione",
   "What it means: a game you played before never closed: it still runs in the background and keeps League's files open, so Hydra could not write the skin.": "Cosa significa: una partita giocata in precedenza non si è mai chiusa: è ancora in esecuzione in background e tiene aperti i file di League, quindi Hydra non ha potuto scrivere la skin.",
-  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "Soluzione: apri Gestione attività, termina League of Legends.exe (o riavvia il PC), poi gioca di nuovo."
+  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "Soluzione: apri Gestione attività, termina League of Legends.exe (o riavvia il PC), poi gioca di nuovo.",
+  "Auto-accept queue": "Accetta coda automaticamente",
+  "Accept the match automatically when the queue pops": "Accetta la partita automaticamente quando viene trovata"
 }

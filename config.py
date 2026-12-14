@@ -146,6 +146,11 @@ def get_config_float(section: str, option: str, fallback: float) -> float:
         return fallback
 
 
+def is_auto_accept_enabled() -> bool:
+    """Whether Hydra accepts the match found by itself ("Auto-accept queue"), off by default."""
+    return (get_config_option("General", "auto_accept", "false") or "false").strip().lower() == "true"
+
+
 def set_config_option(section: str, option: str, value: str) -> None:
     config_path = get_config_file_path()
     config = configparser.ConfigParser(interpolation=None)

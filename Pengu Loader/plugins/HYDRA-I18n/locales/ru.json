@@ -235,5 +235,7 @@
   "OK, I understand": "Хорошо, понятно",
   "A game from earlier is still running": "Предыдущая игра всё ещё запущена",
   "What it means: a game you played before never closed: it still runs in the background and keeps League's files open, so Hydra could not write the skin.": "Что это значит: игра, в которую вы играли раньше, так и не закрылась: она по-прежнему работает в фоне и держит файлы League открытыми, поэтому Hydra не смог записать образ.",
-  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "Решение: откройте диспетчер задач, завершите League of Legends.exe (или перезагрузите ПК) и сыграйте снова."
+  "Fix: open Task Manager, end League of Legends.exe (or restart your PC), then play again.": "Решение: откройте диспетчер задач, завершите League of Legends.exe (или перезагрузите ПК) и сыграйте снова.",
+  "Auto-accept queue": "Автопринятие очереди",
+  "Accept the match automatically when the queue pops": "Автоматически принимает матч, когда он найден"
 }

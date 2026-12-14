@@ -75,6 +75,7 @@
     threshold: THRESHOLD_DEFAULT_S,
     autostart: false,
     hideEmptyCategories: false,
+    autoAccept: false,
     gamePath: "",
     gamePathValid: false,
     version: "",
@@ -1947,6 +1948,7 @@
       threshold: Math.max(THRESHOLD_MIN_S, Math.min(THRESHOLD_MAX_S, payload.threshold || THRESHOLD_DEFAULT_S)),
       autostart: payload.autostart || false,
       hideEmptyCategories: payload.hideEmptyCategories || false,
+      autoAccept: payload.autoAccept || false,
       gamePath: payload.gamePath || "",
       gamePathValid: payload.gamePathValid || false,
       version: payload.version || "",
@@ -2873,6 +2875,8 @@
     appendSettingsCheckbox("autostart-checkbox", t("Start with Windows"));
     appendSettingsCheckbox("hide-empty-categories-checkbox", t("Hide empty categories"),
       t("Hide empty categories in the custom mods wheel"));
+    appendSettingsCheckbox("auto-accept-checkbox", t("Auto-accept queue"),
+      t("Accept the match automatically when the queue pops"));
     form.appendChild(checkboxRow);
 
     // Game path section
@@ -3644,6 +3648,11 @@
       hideEmptyCategoriesCheckbox.checked = currentSettings.hideEmptyCategories;
     }
 
+    const autoAcceptCheckbox = document.getElementById("auto-accept-checkbox");
+    if (autoAcceptCheckbox) {
+      autoAcceptCheckbox.checked = currentSettings.autoAccept;
+    }
+
     if (pathInput) {
       pathInput.value = currentSettings.gamePath || "";
       // Update status based on validation result from settings data
@@ -3724,6 +3733,8 @@
       : THRESHOLD_DEFAULT_S;
     const autostart = autostartCheckbox ? autostartCheckbox.checked : false;
     const hideEmptyCategories = hideEmptyCategoriesCheckbox ? hideEmptyCategoriesCheckbox.checked : false;
+    const autoAcceptCheckbox = document.getElementById("auto-accept-checkbox");
+    const autoAccept = autoAcceptCheckbox ? autoAcceptCheckbox.checked : false;
     const gamePath = pathInput ? pathInput.value.trim() : "";
 
     const clampedThreshold = Math.max(THRESHOLD_MIN_S, Math.min(THRESHOLD_MAX_S, threshold));
@@ -3736,6 +3747,7 @@
       threshold: clampedThreshold,
       autostart: autostart,
       hideEmptyCategories: hideEmptyCategories,
+      autoAccept: autoAccept,
       gamePath: gamePath,
     });
 
@@ -3743,6 +3755,7 @@
       threshold: clampedThreshold,
       autostart,
       hideEmptyCategories,
+      autoAccept,
       gamePath,
     });
   }

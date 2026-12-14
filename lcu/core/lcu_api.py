@@ -185,6 +185,43 @@ class LCUAPI:
                 log.warning(f"[LCU] PUT(retry) {path} also failed ({type(exc2).__name__}): {exc2}")
                 return None
 
+    def post(self, path: str, timeout: float, json_data=None) -> Optional[requests.Response]:
+        """Make POST request to LCU API, retried once after reconnecting
+
+        Args:
+            path: API endpoint path
+            timeout: Request timeout in seconds
+            json_data: Optional JSON-serializable body
+
+        Returns:
+            Response object or None if failed
+        """
+        if not self.connection.ok:
+            self.connection.refresh_if_needed()
+            if not self.connection.ok:
+                return None
+
+        self.invalidate(path)
+        for attempt in ("POST", "POST(retry)"):
+            try:
+                t0 = time.perf_counter()
+                resp = self.connection.session.post(
+                    (self.connection.base or "") + path,
+                    json=json_data,
+                    timeout=timeout,
+                )
+                dt_ms = (time.perf_counter() - t0) * 1000.0
+                log.info(f"[LCU] {attempt} {path} -> {getattr(resp, 'status_code', 'None')} in {dt_ms:.1f}ms")
+                return resp
+            except Exception as exc:
+                log.warning(f"[LCU] {attempt} {path} failed ({type(exc).__name__}): {exc}")
+                if attempt == "POST(retry)":
+                    return None
+                self.connection.refresh_if_needed(force=True)
+                if not self.connection.ok:
+                    return None
+        return None
+
     def patch(self, path: str, json_data: dict, timeout: float) -> Optional[requests.Response]:
         """Make PATCH request to LCU API
         

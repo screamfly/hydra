@@ -10,6 +10,7 @@ from lcu import LCU
 from lcu.core.lockfile import SWIFTPLAY_QUEUE_IDS
 from state import SharedState
 from ui.chroma.selector import get_chroma_selector
+from config import is_auto_accept_enabled
 from utils.core.logging import get_logger, log_action
 
 log = get_logger()
@@ -151,6 +152,7 @@ class PhaseHandler:
             self._handle_end_of_game()
         
         elif phase == "ReadyCheck":
+            self._auto_accept_ready_check()
             if not self.state.is_swiftplay_mode:
                 self._request_ui_destruction()
         
@@ -234,6 +236,20 @@ class PhaseHandler:
             log.info("[phase] EndOfGame - cleaning up Swiftplay state")
             self.swiftplay_handler.cleanup_swiftplay_exit()
     
+    def _auto_accept_ready_check(self):
+        """Accept the match found when "Auto-accept queue" is on in Hydra's settings."""
+        if not is_auto_accept_enabled():
+            return
+        try:
+            accepted = self.lcu.accept_ready_check()
+        except Exception as e:
+            log.warning(f"[phase] Auto-accept failed: {e}")
+            return
+        if accepted:
+            log.info("[phase] Match found: accepted automatically")
+        else:
+            log.warning("[phase] Match found: auto-accept was not taken by the client")
+
     def _request_ui_destruction(self):
         """Request UI destruction"""
         try:
