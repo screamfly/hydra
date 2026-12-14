@@ -2,7 +2,8 @@ name: Release
 
 # Builds Hydra on Windows and publishes a GitHub release with the installer and
 # the update package the auto-updater downloads. Runs when a version tag such as
-# 1.6.3 is pushed (no "v": the updater reads the tag as the version), or by hand.
+# 1.6.3 is pushed (no "v": the updater reads the tag as the version), or by hand
+# from the Actions tab: then it builds the chosen branch and creates the tag there.
 on:
   push:
     tags:
@@ -32,7 +33,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -89,4 +89,4 @@ jobs:
 
           Hydra é um fork do [Rose](https://github.com/Alban1911/Rose) (Alban e Florent, licença MIT).
           "@
-          gh release create $env:TAG $setup $update --repo $env:GITHUB_REPOSITORY --title "Hydra $env:TAG" --notes $notes --latest
+          gh release create $env:TAG $setup $update --repo $env:GITHUB_REPOSITORY --title "Hydra $env:TAG" --notes $notes --latest --target $env:GITHUB_SHA

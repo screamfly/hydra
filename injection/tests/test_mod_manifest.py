@@ -85,7 +85,7 @@ class SkinManifestWriteTests(unittest.TestCase):
         with patch.object(manifest, 'add_saved_mod', side_effect=PermissionError('locked')):
             with self.assertRaises(PermissionError):
                 self.service.import_mod_file(1, self.archive, [1001])
-        self.assertEqual(sorted(p.name for p in self.champion_dir.iterdir()), ['old', self.service.TARGET_METADATA])
+        self.assertEqual(sorted(p.name for p in self.champion_dir.iterdir()), sorted(['old', self.service.TARGET_METADATA]))
         self.assertEqual((existing / 'asset').read_bytes(), b'keep')
         self.assertEqual(self.manifest.read_text(encoding='utf-8'), self.original)
 

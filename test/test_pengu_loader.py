@@ -448,7 +448,7 @@ class PenguLoaderIntegrationTests(unittest.TestCase):
         # The installed Hydra's loader, left registered but switched off when it
         # quit: a Hydra run from source kept it as it was, and the client
         # started without the plugins
-        installed = self._other_loader('Installed Hydra', b'MZ' + 'Hydra Loader core module'.encode('utf-16-le'))
+        installed = self._other_loader('Installed Hydra', b'MZ' + (pengu_loader.CORE_PRODUCT_NAME + ' core module').encode('utf-16-le'))
         with patch.object(pengu_loader, '_external_pengu_with_hydra_plugins', _REAL_EXTERNAL), \
                 patch.object(pengu_loader, '_registered_pengu_core', return_value=installed / 'core.dll'):
             self.assertIsNone(pengu_loader._external_pengu_with_hydra_plugins())

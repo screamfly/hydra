@@ -839,12 +839,18 @@ def _remove_hook(core: Path) -> bool:
     return True
 
 
+# ProductName in the version information of the bundled core.dll. It is a
+# prebuilt binary that still names itself "Rose Loader" (and reads
+# %LOCALAPPDATA%\\Rose\\config.ini); change this only with a rebuilt core.dll.
+CORE_PRODUCT_NAME = 'Rose Loader'
+
+
 def _is_hydra_loader(core: Path) -> bool:
-    """Whether *core* is a Hydra Loader core.dll, as its version information
+    """Whether *core* is this app's core.dll, as its version information
     names it: another Hydra's (the installed one, or a copy run from source),
     which reads the config.ini every Hydra shares."""
     try:
-        return 'Hydra Loader'.encode('utf-16-le') in core.read_bytes()
+        return CORE_PRODUCT_NAME.encode('utf-16-le') in core.read_bytes()
     except OSError:
         return False
 
