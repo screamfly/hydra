@@ -12,7 +12,7 @@
   const CHROMA_CONTAINER_CLASS = "lpp-chroma-container";
   const VISIBLE_OFFSETS = new Set([0, 1, 2, 3, 4]);
 
-  const DISCORD_INVITE_URL = "https://discord.gg/fNArWKVAxn";
+  const DISCORD_INVITE_URL = "https://discord.gg/cNUWtFrAQe";
   const HYDRA_DISCORD_GUILD_ID = "1490473857075642621";
   const HYDRA_GITHUB_REPO_API_URL =
     "https://api.github.com/repos/screamfly/hydra";

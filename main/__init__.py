@@ -110,7 +110,7 @@ def _warn_pengu_injection_failed(client_pid: int) -> None:
             "Hydra did not load into this League client: Pengu Loader's DLL is missing from it.\n\n"
             "Right-click Hydra's system tray icon and choose Diagnose Hydra startup. "
             "Keep League open while collecting the report.\n\n"
-            "Then send report.txt and report.json on the Hydra Discord (https://discord.gg/fNArWKVAxn) "
+            "Then send report.txt and report.json on the Hydra Discord (https://discord.gg/cNUWtFrAQe) "
             "or in a GitHub issue (https://github.com/screamfly/hydra/issues), so we can find out why. "
             "You can also paste them into an AI assistant for a first look.",
             "Hydra - Client injection failed",

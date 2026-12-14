@@ -1,6 +1,6 @@
 # Contributing to Hydra
 
-Thanks for helping out. Bug reports, translations and pull requests are all welcome, and [Discord](https://discord.gg/fNArWKVAxn) is the place for questions. The second half of this page, [Architecture](#architecture), explains how the pieces fit together.
+Thanks for helping out. Bug reports, translations and pull requests are all welcome, and [Discord](https://discord.gg/cNUWtFrAQe) is the place for questions. The second half of this page, [Architecture](#architecture), explains how the pieces fit together.
 
 ## Reporting bugs
 

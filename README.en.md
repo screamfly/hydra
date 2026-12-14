@@ -7,7 +7,7 @@
 **Every League of Legends skin, right from champion select.**
 
 [![Download](https://img.shields.io/badge/Download-Windows-D7263D)](https://github.com/screamfly/hydra/releases/latest)
-[![Discord](https://img.shields.io/badge/Discord-Hydra-D7263D?logo=discord&logoColor=white)](https://discord.gg/fNArWKVAxn)
+[![Discord](https://img.shields.io/badge/Discord-Hydra-D7263D?logo=discord&logoColor=white)](https://discord.gg/cNUWtFrAQe)
 [![License](https://img.shields.io/badge/License-MIT-D7263D)](LICENSE)
 
 [Português](README.md) · **English**
@@ -75,7 +75,7 @@ Each mod is fitted to the game's files when you add it. After a patch it has to 
 
 <br>
 
-Open the **Troubleshooting** panel in Hydra's settings, or right-click the tray icon and choose **Diagnose Hydra startup**. See [docs/troubleshooting.md](docs/troubleshooting.md), and ask on [Discord](https://discord.gg/fNArWKVAxn) if you're stuck.
+Open the **Troubleshooting** panel in Hydra's settings, or right-click the tray icon and choose **Diagnose Hydra startup**. See [docs/troubleshooting.md](docs/troubleshooting.md), and ask on [Discord](https://discord.gg/cNUWtFrAQe) if you're stuck.
 
 </details>
 

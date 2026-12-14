@@ -7,7 +7,7 @@
 (function initSettingsPanel() {
   const LOG_PREFIX = "[Hydra-SettingsPanel]";
   const SETTINGS_LINKS = [
-    ["Discord", "https://discord.gg/fNArWKVAxn"],
+    ["Discord", "https://discord.gg/cNUWtFrAQe"],
     ["GitHub", "https://github.com/screamfly/hydra"],
   ];
 

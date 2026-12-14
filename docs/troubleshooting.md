@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Start with the **Troubleshooting** panel in Hydra's settings: it names most problems and how to fix them. If that doesn't help, collect a diagnostic report and ask on [Discord](https://discord.gg/fNArWKVAxn) or open a [bug report](https://github.com/screamfly/hydra/issues/new/choose).
+Start with the **Troubleshooting** panel in Hydra's settings: it names most problems and how to fix them. If that doesn't help, collect a diagnostic report and ask on [Discord](https://discord.gg/cNUWtFrAQe) or open a [bug report](https://github.com/screamfly/hydra/issues/new/choose).
 
 ## Diagnostic report
 

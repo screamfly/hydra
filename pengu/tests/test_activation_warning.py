@@ -78,7 +78,7 @@ class PenguInjectionWarningTests(unittest.TestCase):
         self.assertEqual(report_issue.call_args.kwargs['details'], {'client_pid': 123})
         text = message_box.call_args[0][1]
         self.assertIn('Diagnose Hydra startup', text)
-        self.assertIn('discord.gg/fNArWKVAxn', text)
+        self.assertIn('discord.gg/cNUWtFrAQe', text)
         self.assertIn('github.com/screamfly/hydra/issues', text)
 
     def test_a_dialog_error_is_logged_not_raised(self):

@@ -10,7 +10,7 @@ namespace PenguLoader
     {
         public static string Name => "Hydra Loader";
         public static string HomepageUrl => "https://github.com/screamfly/hydra";
-        public static string DiscordUrl => "https://discord.gg/fNArWKVAxn";
+        public static string DiscordUrl => "https://discord.gg/cNUWtFrAQe";
         public static string GithubRepo => "screamfly/hydra";
         public static string GithubUrl => $"https://github.com/{GithubRepo}";
         public static string GithubIssuesUrl => $"https://github.com/{GithubRepo}/issues";
