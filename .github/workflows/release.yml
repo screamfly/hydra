@@ -1,0 +1,92 @@
+name: Release
+
+# Builds Hydra on Windows and publishes a GitHub release with the installer and
+# the update package the auto-updater downloads. Runs when a version tag such as
+# 1.6.3 is pushed (no "v": the updater reads the tag as the version), or by hand.
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to build and publish (e.g. 1.6.3)"
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and publish
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Check tag matches APP_VERSION
+        shell: pwsh
+        run: |
+          $version = python -c "import config; print(config.APP_VERSION)"
+          if ($version -ne $env:TAG) { Write-Host "::error::Tag $env:TAG does not match APP_VERSION $version"; exit 1 }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ISCC.exe -ErrorAction SilentlyContinue) -and
+              -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+
+      - name: Party relay config
+        # Party Mode needs a relay of your own (relay-worker/). Set the RELAY_URL
+        # repository secret to enable it; without it Party Mode stays off.
+        shell: pwsh
+        env:
+          RELAY_URL: ${{ secrets.RELAY_URL }}
+        run: |
+          "RELAY_URL = `"$env:RELAY_URL`"" | Set-Content -Encoding utf8 party/network/relay_config.py
+
+      - name: Build executable and installer
+        run: python scripts/build_all.py
+
+      - name: Build update package
+        run: python scripts/create_update_package.py
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $setup = "installer/Hydra_Setup_$env:TAG.exe"
+          $update = "installer/update_package_$env:TAG.zip"
+          foreach ($f in @($setup, $update)) { if (-not (Test-Path $f)) { Write-Host "::error::Missing $f"; exit 1 } }
+          $notes = @"
+          ## Hydra $env:TAG
+
+          **Instalar:** baixe ``Hydra_Setup_$env:TAG.exe`` abaixo, rode e abra o Hydra como administrador.
+
+          ``update_package_$env:TAG.zip`` é usado pelo atualizador automático, não precisa baixar.
+
+          > A Riot não permite skins customizadas que reproduzem skins reais. Usar o Hydra pode levar a punições na conta.
+
+          Hydra é um fork do [Rose](https://github.com/Alban1911/Rose) (Alban e Florent, licença MIT).
+          "@
+          gh release create $env:TAG $setup $update --repo $env:GITHUB_REPOSITORY --title "Hydra $env:TAG" --notes $notes --latest
