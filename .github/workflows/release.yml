@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Version tag to build and publish (e.g. 1.6.3)"
+        description: "Version tag to build and publish (e.g. 1.6.4)"
         required: true
 
 permissions: {}
@@ -46,6 +46,18 @@ jobs:
         run: |
           $version = python -c "import config; print(config.APP_VERSION)"
           if ($version -ne $env:TAG) { Write-Host "::error::Tag $env:TAG does not match APP_VERSION $version"; exit 1 }
+
+      - name: Smoke-test freezing the native dependencies
+        # Freeze a script that imports what Hydra loads natively and run it: a
+        # PyInstaller too old for the numpy in requirements.txt fails here
+        # instead of in the published app.
+        shell: pwsh
+        run: |
+          "import numpy, xxhash, zstandard, yaml, PIL.Image; print('numpy', numpy.__version__)" | Set-Content -Encoding utf8 smoke.py
+          pyinstaller --noconfirm --clean --onedir --log-level WARN --distpath smoke-dist --workpath smoke-build --name smoke smoke.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & .\smoke-dist\smoke\smoke.exe
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::The frozen smoke test failed to import its dependencies"; exit 1 }
 
       - name: Install Inno Setup
         shell: pwsh

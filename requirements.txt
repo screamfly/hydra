@@ -21,4 +21,4 @@ numpy==2.4.6; python_version < "3.12"
 PyYAML==6.0.3
 
 # Build requirements
-pyinstaller==6.3.0
+pyinstaller==6.22.3  # 6.3.0 cannot freeze numpy 2.5: the frozen app failed with "cannot load module more than once per process"
