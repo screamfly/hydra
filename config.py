@@ -23,7 +23,7 @@ log = logging.getLogger(__name__)
 # APPLICATION METADATA
 # =============================================================================
 
-APP_VERSION = "1.6.4"                           # Application version
+APP_VERSION = "1.6.5"                           # Application version
 APP_USER_AGENT = f"Hydra/{APP_VERSION}"  # User-Agent header for HTTP requests
 # GitHub repository that publishes Hydra releases (updater, release notes, links)
 GITHUB_REPO = "screamfly/hydra"

@@ -2,8 +2,8 @@
 ; This creates a proper Windows installer that registers the app
 
 #define MyAppName "Hydra"
-#define MyAppVersion "1.6.4"
-#define MyAppVersionInfo "1.6.4.0"
+#define MyAppVersion "1.6.5"
+#define MyAppVersionInfo "1.6.5.0"
 #define MyAppPublisher "Hydra Team"
 #define MyAppURL "https://github.com/screamfly/hydra"
 #define MyAppExeName "Hydra.exe"
