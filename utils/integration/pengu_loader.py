@@ -309,6 +309,10 @@ def _resolve_pengu_dir() -> Path:
         # Remove logs from versions that used separate Hydra/crash diagnostics.
         _remove_legacy_pengu_logs(runtime_dir)
 
+        # The original Rose shares this folder: its ROSE-* copies of Hydra's
+        # plugins would run next to the HYDRA-* ones and fight over the client.
+        _disable_rose_plugins(runtime_dir, bundled_dir)
+
     except Exception as exc:
         log.error("Failed to copy Pengu Loader to runtime directory: %s", exc)
         # Fallback to bundled directory (will likely fail due to permissions, but better than crashing)
@@ -1023,3 +1027,46 @@ def restore_after_hydra() -> bool:
 
 def deactivate_on_exit() -> bool:
     return restore_after_hydra()
+
+
+# Prefix of the plugins of the original Rose, which Hydra is a fork of
+_ROSE_PLUGIN_PREFIX = "ROSE-"
+_HYDRA_PLUGIN_PREFIX = "HYDRA-"
+
+
+def _disable_rose_plugins(runtime_dir: Path, bundled_dir: Path) -> list[str]:
+    """Disable the original Rose's copy of each plugin Hydra ships.
+
+    Rose and Hydra use the same data folder (%LOCALAPPDATA%\\Rose), so a PC
+    that had Rose keeps its ROSE-* plugins next to Hydra's HYDRA-* ones. The
+    client would load both sets: two skin monitors and two UIs editing the same
+    champ select (blank skin carousel, duplicated buttons). Their entry point is
+    renamed to index.js_, as Pengu disables a plugin, so nothing is deleted and
+    reinstalling Rose brings it back. Returns the plugins it disabled.
+    """
+    disabled: list[str] = []
+    try:
+        bundled_plugins = bundled_dir / "plugins"
+        runtime_plugins = runtime_dir / "plugins"
+        if not bundled_plugins.is_dir() or not runtime_plugins.is_dir():
+            return disabled
+        for hydra_plugin in sorted(bundled_plugins.iterdir()):
+            if not hydra_plugin.is_dir() or not hydra_plugin.name.startswith(_HYDRA_PLUGIN_PREFIX):
+                continue
+            rose_plugin = runtime_plugins / (_ROSE_PLUGIN_PREFIX + hydra_plugin.name[len(_HYDRA_PLUGIN_PREFIX):])
+            entry = rose_plugin / _PLUGIN_ENTRYPOINT
+            if not entry.is_file():
+                continue
+            target = rose_plugin / _PLUGIN_ENTRYPOINT_DISABLED
+            try:
+                if target.exists():
+                    target.unlink()
+                entry.rename(target)
+                disabled.append(rose_plugin.name)
+            except OSError as exc:
+                log.warning("Could not disable the Rose plugin %s: %s", rose_plugin.name, exc)
+        if disabled:
+            log.info("Disabled the original Rose's plugins, which Hydra replaces: %s", ", ".join(disabled))
+    except Exception as exc:
+        log.warning("Could not check for the original Rose's plugins: %s", exc)
+    return disabled
