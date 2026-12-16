@@ -53,6 +53,15 @@ class DisableRosePluginsTests(unittest.TestCase):
         self.assertEqual(pengu_loader._disable_rose_plugins(self.runtime, self.bundled), [])
         self.assertTrue((ui / "index.js_").is_file())
 
+    def test_an_existing_disabled_copy_is_kept(self):
+        ui = self._rose("ROSE-UI", entry="index.js_")
+        (ui / "index.js_").write_text("// original")
+        (ui / "index.js").write_text("// stub")
+        self.assertEqual(pengu_loader._disable_rose_plugins(self.runtime, self.bundled), ["ROSE-UI"])
+        self.assertFalse((ui / "index.js").exists())
+        self.assertEqual((ui / "index.js_").read_text(), "// original")
+        self.assertEqual((ui / "index.js.hydra-disabled").read_text(), "// stub")
+
     def test_missing_folders_do_not_raise(self):
         missing = Path(self._tmp.name) / "nowhere"
         self.assertEqual(pengu_loader._disable_rose_plugins(missing, missing), [])

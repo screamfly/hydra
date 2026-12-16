@@ -1058,6 +1058,9 @@ def _disable_rose_plugins(runtime_dir: Path, bundled_dir: Path) -> list[str]:
             if not entry.is_file():
                 continue
             target = rose_plugin / _PLUGIN_ENTRYPOINT_DISABLED
+            if target.exists():
+                # Keep the disabled copy already there: park this entry beside it
+                target = rose_plugin / (_PLUGIN_ENTRYPOINT + ".hydra-disabled")
             try:
                 if target.exists():
                     target.unlink()
